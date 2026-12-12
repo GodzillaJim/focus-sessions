@@ -3,7 +3,7 @@ import { createLogger } from '@/services/logger';
 const log = createLogger('reportProblem');
 
 /** Used only outside Electron (a plain browser), where there is no log to attach. */
-const NEW_ISSUE_URL = 'https://github.com/GodzillaJim/my-clock-app/issues/new?labels=bug';
+const NEW_ISSUE_URL = 'https://github.com/GodzillaJim/focus-sessions/issues/new?labels=bug';
 
 /**
  * Opens a pre-filled GitHub issue and shows the log file to attach to it.

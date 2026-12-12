@@ -11,7 +11,7 @@
     { "type": "style", "hidden": true },
     { "type": "ci", "hidden": true }
   ],
-  "commitUrlFormat": "https://github.com/GodzillaJim/my-clock-app/commit/{{hash}}",
-  "compareUrlFormat": "https://github.com/GodzillaJim/my-clock-app/compare/{{previousTag}}...{{currentTag}}",
-  "issueUrlFormat": "https://github.com/GodzillaJim/my-clock-app/issues/{{id}}"
+  "commitUrlFormat": "https://github.com/GodzillaJim/focus-sessions/commit/{{hash}}",
+  "compareUrlFormat": "https://github.com/GodzillaJim/focus-sessions/compare/{{previousTag}}...{{currentTag}}",
+  "issueUrlFormat": "https://github.com/GodzillaJim/focus-sessions/issues/{{id}}"
 }

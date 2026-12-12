@@ -77,6 +77,10 @@ the version and has _Check for updates_. Code: `electron/main/updates.ts`.
 A release is only offered once it's published. A draft or a missing `latest.yml` means nothing is
 offered, so publish through `npm run release`, which uploads all four files.
 
+The repository was called `my-clock-app` until December 2026, and version 0.3.1 and older still check
+that address. GitHub redirects it here, updates included. **Never create another repository called
+`my-clock-app` on this account**: that ends the redirect, and those copies stop getting updates.
+
 ### Trying a packaged build
 
 To run `win-unpacked\Focus Sessions.exe` beside your own copy, set `FOCUS_USER_DATA_DIR` to an empty

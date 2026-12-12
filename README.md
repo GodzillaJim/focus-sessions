@@ -11,7 +11,7 @@ Built with Electron, React and TypeScript, with all data stored locally in SQLit
 
 ## Install
 
-Download `FocusSessions-Setup-<version>.exe` from the [latest release](https://github.com/GodzillaJim/my-clock-app/releases/latest) and run
+Download `FocusSessions-Setup-<version>.exe` from the [latest release](https://github.com/GodzillaJim/focus-sessions/releases/latest) and run
 it. It needs Windows 10 or later and keeps itself up to date. To run the app without installing it,
 take `FocusSessions-<version>-portable.exe` instead.
 
@@ -107,8 +107,8 @@ Get-FileHash .\FocusSessions-Setup-<version>.exe
 **Prerequisites:** Windows 10 or later, Node.js 22 (see `.nvmrc`) and npm.
 
 ```bash
-git clone https://github.com/GodzillaJim/my-clock-app.git
-cd my-clock-app
+git clone https://github.com/GodzillaJim/focus-sessions.git
+cd focus-sessions
 npm ci          # installs locked dependencies and rebuilds better-sqlite3 for Electron
 npm run dev     # starts Vite and launches the app with hot reload
 ```

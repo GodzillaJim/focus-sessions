@@ -135,7 +135,7 @@ describe('UpdatesGroup', () => {
     });
     expect(screen.getByRole('link', { name: 'Open GitHub Releases' })).toHaveAttribute(
       'href',
-      'https://github.com/GodzillaJim/my-clock-app/releases',
+      'https://github.com/GodzillaJim/focus-sessions/releases',
     );
     expect(screen.queryByRole('button', { name: 'Check for updates' })).not.toBeInTheDocument();
   });
