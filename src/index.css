@@ -4,6 +4,8 @@
 
 /* Clean, minimal global styles */
 body {
+  /* From the first paint: MUI's baseline sets it later, and the transition below would slide it in */
+  margin: 0;
   font-family: var(--fs-font);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

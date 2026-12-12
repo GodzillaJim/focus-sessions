@@ -28,6 +28,8 @@
     "dev": "vite",
     "build": "tsc && vite build && electron-builder --win",
     "dist": "tsc && vite build && electron-builder --win --publish=never",
+    "screenshots": "node scripts/screenshots.mjs",
+    "demo": "vite build && electron . --demo",
     "preview": "vite preview",
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "vitest run --project unit --coverage && prettier --write --log-level warn vitest.config.ts",

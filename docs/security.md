@@ -76,6 +76,7 @@ SQLite (userData/focus-sessions.db)
 - **`style-src 'unsafe-inline'`.** Emotion (MUI) injects `<style>` tags at runtime. Scripts remain fully restricted.
 - **The renderer can write to the log file.** Levels and scopes are validated, arguments are capped at 20, and the file rotates at 5 MB. The worst case is noisy or misleading log lines.
 - **`FOCUS_USER_DATA_DIR` moves the profile.** It is used for isolated test runs. Anyone who can set the app's environment already runs code as the user.
+- **`--demo` opens sample data instead.** It always uses `focus-sessions-demo` in the temporary folder, whatever `FOCUS_USER_DATA_DIR` says, so it can't open or overwrite a real profile.
 - **Key-value documents (app state, lifetime stats) are checked only for being JSON objects.** They are stored as opaque JSON and never reach SQL.
 - **Unsigned builds.** Windows SmartScreen warns on first run, and Smart App Control may block the app. Staying unsigned for now is a decision ([ADR 0009](adr/0009-stay-unsigned-for-now.md)).
 - **Updates are checked by checksum, not signature.** electron-updater compares the download with the sha512 in `latest.yml`. That catches a corrupted download but not a malicious release, because both files come from the same release. Signature checks need signed builds. Until then, the protection against threat 4 is the GitHub account itself: only its owner can publish releases, so keep two-factor sign-in on for it.

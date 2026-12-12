@@ -60,10 +60,12 @@ export interface SessionNotificationPayload {
   sticky?: boolean;
 }
 
+/** Why a copy doesn't update itself: run from source, the portable .exe, or opened as a demo. */
+export type UnsupportedReason = 'development' | 'portable' | 'demo';
+
 /** Where updating stands (electron/main/updates.ts). */
 export type UpdateState =
-  /** This copy doesn't update itself: run from source, or the portable .exe. */
-  | { status: 'unsupported'; reason: 'development' | 'portable' }
+  | { status: 'unsupported'; reason: UnsupportedReason }
   | { status: 'idle' }
   | { status: 'checking'; manual: boolean }
   | { status: 'up-to-date'; checkedAt: number }

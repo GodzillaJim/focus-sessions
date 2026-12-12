@@ -295,6 +295,8 @@ const App: React.FC = () => {
           // The title strip is fixed above; everything else starts below it
           pt: 'var(--fs-titlebar-height)',
           backgroundColor: 'background.default',
+          // A layout rising into place (motion.enter) would otherwise flash a scrollbar
+          overflowY: 'clip',
         }}
       >
         {/* Recovery banner for interrupted sessions */}

@@ -2,6 +2,7 @@
  * Pure statistics over sessions, plans, days and challenges: streaks, totals
  * and averages. No storage and no clock; callers pass `now`.
  */
+// Relative, not `@/`: the main process imports this module too (demo mode).
 import {
   ChallengeDayStatus,
   ChallengeStatus,
@@ -13,8 +14,8 @@ import {
   type PeriodSummary,
   type SessionPlan,
   type SessionRecord,
-} from '@/features/timer/types';
-import { addDays, daysBetween, localDate } from '@/lib/dates';
+} from '../timer/types';
+import { addDays, daysBetween, localDate } from '../../lib/dates';
 
 const isFocus = (s: SessionRecord) => s.type === SessionType.FOCUS;
 const isCompletedFocus = (s: SessionRecord) =>

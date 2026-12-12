@@ -70,7 +70,8 @@ export function statusLine(s: TimerStatus): string {
   }
 }
 
-export const windowTitle = (s: TimerStatus) => `Focus Sessions - ${statusLine(s)}`;
+export const windowTitle = (s: TimerStatus, demo = false) =>
+  `Focus Sessions${demo ? ' demo' : ''} - ${statusLine(s)}`;
 
 export interface TaskbarProgress {
   /** 0 to 1; -1 removes the bar. */

@@ -12,11 +12,18 @@ import type { UpdateState } from '../electron/ipc/contract';
 
 describe('unsupportedReason', () => {
   it('updates only the installed app', () => {
-    const installed = { isPackaged: true, portableFile: undefined, nodeEnv: 'production' };
+    const installed = {
+      isPackaged: true,
+      portableFile: undefined,
+      nodeEnv: 'production',
+      demo: false,
+    };
     expect(unsupportedReason(installed)).toBeNull();
     expect(unsupportedReason({ ...installed, isPackaged: false })).toBe('development');
     expect(unsupportedReason({ ...installed, nodeEnv: 'test' })).toBe('development');
     expect(unsupportedReason({ ...installed, portableFile: 'C:\\Focus.exe' })).toBe('portable');
+    // Updating would replace the person's own copy while they look at a demo
+    expect(unsupportedReason({ ...installed, demo: true })).toBe('demo');
   });
 });
 
