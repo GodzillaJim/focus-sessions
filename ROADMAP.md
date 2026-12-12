@@ -154,7 +154,7 @@ _Exit criteria: One local command produces a published, auto-updating Windows re
 
 - [x] [#66](https://github.com/GodzillaJim/my-clock-app/issues/66) local release script publishing to GitHub Releases
 - [x] [#67](https://github.com/GodzillaJim/my-clock-app/issues/67) auto-update from GitHub Releases
-- [ ] [#68](https://github.com/GodzillaJim/my-clock-app/issues/68) code signing
+- [x] [#68](https://github.com/GodzillaJim/my-clock-app/issues/68) decide on code signing: unsigned for now ([ADR 0009](docs/adr/0009-stay-unsigned-for-now.md))
 - [x] [#69](https://github.com/GodzillaJim/my-clock-app/issues/69) installer data-retention choice and upgrade-in-place test
 - [x] [#70](https://github.com/GodzillaJim/my-clock-app/issues/70) smoke-test the packaged app before release
 
@@ -178,4 +178,3 @@ _Exit criteria: A visitor understands what it is, why it's well built, and can i
 | Decision                               | Milestone | Issue                                                        |
 | -------------------------------------- | --------- | ------------------------------------------------------------ |
 | rename repository to match the product | M0        | [#22](https://github.com/GodzillaJim/my-clock-app/issues/22) |
-| code signing                           | M5        | [#68](https://github.com/GodzillaJim/my-clock-app/issues/68) |

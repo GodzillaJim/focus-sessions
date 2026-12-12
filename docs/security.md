@@ -77,8 +77,8 @@ SQLite (userData/focus-sessions.db)
 - **The renderer can write to the log file.** Levels and scopes are validated, arguments are capped at 20, and the file rotates at 5 MB. The worst case is noisy or misleading log lines.
 - **`FOCUS_USER_DATA_DIR` moves the profile.** It is used for isolated test runs. Anyone who can set the app's environment already runs code as the user.
 - **Key-value documents (app state, lifetime stats) are checked only for being JSON objects.** They are stored as opaque JSON and never reach SQL.
-- **Unsigned builds.** Windows SmartScreen warns on first run. Code signing is an open decision (#68).
-- **Updates are checked by checksum, not signature.** electron-updater compares the download with the sha512 in `latest.yml`. That catches a corrupted download but not a malicious release, because both files come from the same release. Signature checks need signed builds (#68). Until then, the protection against threat 4 is the GitHub account itself: only its owner can publish releases, so keep two-factor sign-in on for it.
+- **Unsigned builds.** Windows SmartScreen warns on first run, and Smart App Control may block the app. Staying unsigned for now is a decision ([ADR 0009](adr/0009-stay-unsigned-for-now.md)).
+- **Updates are checked by checksum, not signature.** electron-updater compares the download with the sha512 in `latest.yml`. That catches a corrupted download but not a malicious release, because both files come from the same release. Signature checks need signed builds. Until then, the protection against threat 4 is the GitHub account itself: only its owner can publish releases, so keep two-factor sign-in on for it.
 - **The renderer can ask to check for and install updates.** `update:check` takes no arguments, and `update:install` only restarts into an update that was already downloaded, never during a session.
 - **Dev-only advisories.** `npm audit` reports 6 moderate issues in `minimatch` under electron-builder, which is a build-time tool only. The suggested fix downgrades electron-builder, so it is not applied. Production dependencies: 0 known vulnerabilities.
 

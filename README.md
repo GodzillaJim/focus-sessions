@@ -7,7 +7,33 @@ can see when and how well you focus.
 Built with Electron, React and TypeScript, with all data stored locally in SQLite.
 
 > **Status:** in active development toward v1.0. See the [roadmap](ROADMAP.md) for what's planned and
-> what's in progress. There are no installers yet — build from source (below).
+> what's in progress.
+
+## Install
+
+Download `FocusSessions-Setup-<version>.exe` from the [latest release](https://github.com/GodzillaJim/my-clock-app/releases/latest) and run
+it. It needs Windows 10 or later and keeps itself up to date. To run the app without installing it,
+take `FocusSessions-<version>-portable.exe` instead.
+
+### Why Windows warns about it
+
+The app isn't code-signed, because certificates cost money and this is a free project
+([the decision](docs/adr/0009-stay-unsigned-for-now.md)). Windows can't tell who published it, so:
+
+- **"Windows protected your PC"** can appear the first time you run it. Choose _More info_, then
+  _Run anyway_.
+- **Your browser** may hold the download back as uncommon. Choose to keep the file.
+- **Smart App Control**, on some Windows 11 PCs, blocks unsigned apps and
+  [can't make an exception for one app](https://support.microsoft.com/en-us/windows/smart-app-control-frequently-asked-questions-285ea03d-fa88-4d56-882e-6698afdb7003).
+  Focus Sessions may not run on those PCs. Turning Smart App Control off would lower the protection
+  for everything else too, so it isn't worth it for this app alone.
+
+Only run a copy that came from this repository's releases. To check that yours matches, compare its
+SHA-256 with the one GitHub shows beside the file on the release page:
+
+```powershell
+Get-FileHash .\FocusSessions-Setup-<version>.exe
+```
 
 ## Features
 
@@ -74,9 +100,9 @@ Built with Electron, React and TypeScript, with all data stored locally in SQLit
   **Ctrl+S** settings, **Ctrl+H** history, **Esc** closes dialogs, and **?** lists them all
 - Switching tools or layouts never interrupts a running session, countdown or stopwatch
 
-**Known gaps** (tracked on the roadmap): no auto-update or signed installer yet (milestone M5).
+**Known gap:** the installer isn't code-signed, so [Windows warns about it](#why-windows-warns-about-it).
 
-## Getting started
+## Build from source
 
 **Prerequisites:** Windows 10 or later, Node.js 22 (see `.nvmrc`) and npm.
 
