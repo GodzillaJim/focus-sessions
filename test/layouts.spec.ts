@@ -62,6 +62,29 @@ afterAll(async () => {
 });
 
 describe('layouts', () => {
+  test('the layout appears without flashing a scrollbar', async () => {
+    // It rises into place; meanwhile the page must not grow past the window
+    await page.addInitScript(() => {
+      const seen = { frames: 0, overflow: 0 };
+      (window as unknown as { seen: typeof seen }).seen = seen;
+      const look = () => {
+        const { scrollHeight, clientHeight } = document.documentElement;
+        seen.overflow = Math.max(seen.overflow, scrollHeight - clientHeight);
+        seen.frames++;
+        requestAnimationFrame(look);
+      };
+      addEventListener('DOMContentLoaded', look);
+    });
+    await page.reload();
+    await timerStatus(page, 'Ready').waitFor({ timeout: 20000 });
+    await page.waitForTimeout(600);
+    const seen = await page.evaluate(
+      () => (window as unknown as { seen: { frames: number; overflow: number } }).seen,
+    );
+    expect(seen.frames).toBeGreaterThan(10);
+    expect(seen.overflow).toBe(0);
+  }, 60000);
+
   test('Dashboard runs a session, and tools switch without dropping it', async () => {
     await switchLayout(/^Dashboard/);
     await page.getByRole('button', { name: 'Stopwatch' }).waitFor({ timeout: 10000 });

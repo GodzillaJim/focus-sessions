@@ -15,6 +15,7 @@ import {
   nativeTheme,
 } from 'electron';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { APP_ORIGIN, resolveAppRequest } from './appProtocol';
@@ -22,6 +23,7 @@ import { PRODUCTION_CSP, developmentCsp, withCsp } from './csp';
 import { isAllowedNavigation, isAllowedPermission, isExternalLink } from './security';
 import { getDatabase, closeDatabase } from './database/connection';
 import { migrateLegacyData } from './database/migrations';
+import { seedDemo } from './database/demoData';
 import { migrate } from './database/migrationRunner';
 import { registerDatabaseHandlers } from './database/ipcHandlers';
 import { handle } from './ipc';
@@ -33,6 +35,7 @@ import { buildIssueUrl } from './reportProblem';
 import pkg from '../../package.json';
 import { onceEver } from './once';
 import { savedCloseAction } from './closeAction';
+import { demoFolder, isDemo, startFresh } from './demoMode';
 import {
   commandFromArgv,
   jumpListTasks,
@@ -98,10 +101,17 @@ if (process.platform === 'win32') {
   app.setToastActivatorCLSID(TOAST_ACTIVATOR_CLSID);
 }
 
+/** Opened with `--demo`: sample history in a folder of its own (demoMode.ts). */
+const demo = isDemo(process.argv);
+
 // Let automated tests run against a throwaway profile instead of the user's
-// real database. Must happen before anything reads `userData` (including the
-// single-instance lock below).
-if (process.env.FOCUS_USER_DATA_DIR) {
+// real database, and the demo against its own. Must happen before anything
+// reads `userData` (including the single-instance lock below).
+if (demo) {
+  const folder = demoFolder(os.tmpdir());
+  fs.mkdirSync(folder, { recursive: true });
+  app.setPath('userData', folder);
+} else if (process.env.FOCUS_USER_DATA_DIR) {
   app.setPath('userData', process.env.FOCUS_USER_DATA_DIR);
 }
 
@@ -128,6 +138,7 @@ app.on('web-contents-created', (_event, contents) => {
 app.whenReady().then(() => {
   // Initialize SQLite database before creating window
   try {
+    if (demo) startFresh(app.getPath('userData'));
     const db = getDatabase();
     const migration = migrate(db, path.join(app.getPath('userData'), 'backups'));
     if (migration.applied.length > 0) {
@@ -140,6 +151,7 @@ app.whenReady().then(() => {
       log.warn(`Database schema v${migration.from} is newer than this app understands`);
     }
     migrateLegacyData(db);
+    if (demo) seedDemo(db);
     registerDatabaseHandlers(db);
     registerDataHandlers(db, () => win);
     log.info('SQLite database initialized');
@@ -290,11 +302,11 @@ function glyphImage(glyph: Glyph): Electron.NativeImage {
 /** Shows the timer outside the window: tray, taskbar button and window title. */
 function applyTimerStatus() {
   if (tray) {
-    tray.setToolTip(windowTitle(timerStatus));
+    tray.setToolTip(windowTitle(timerStatus, demo));
     tray.setContextMenu(trayMenu());
   }
   if (!win || win.isDestroyed()) return;
-  win.setTitle(windowTitle(timerStatus));
+  win.setTitle(windowTitle(timerStatus, demo));
   const { progress, mode } = taskbarProgress(timerStatus);
   win.setProgressBar(progress, { mode });
   if (process.platform === 'win32') {
@@ -315,8 +327,8 @@ function applyTimerStatus() {
  * running, this one starts with it (`launchCommand`).
  */
 function setUpJumpList() {
-  // Tests and throwaway profiles share the real app's taskbar identity; leave its jump list alone
-  if (process.platform !== 'win32') return;
+  // Tests, demos and throwaway profiles share the real app's taskbar identity; leave its jump list alone
+  if (process.platform !== 'win32' || demo) return;
   if (process.env.NODE_ENV === 'test' || process.env.FOCUS_USER_DATA_DIR) return;
   // Unpackaged, electron.exe needs the app's folder before the flag
   const baseArgs = process.defaultApp ? [process.env.APP_ROOT!] : [];
@@ -341,6 +353,8 @@ function createTray() {
 }
 
 function setupGlobalShortcuts() {
+  // Windows gives each to one app at a time: they stay with the person's own copy
+  if (demo) return;
   globalShortcut.register('CommandOrControl+Shift+Alt+T', () => {
     if (win) {
       if (win.isMinimized()) win.restore();
@@ -363,7 +377,7 @@ async function createWindow() {
   }
   const chrome = chromeColors(nativeTheme.shouldUseDarkColors);
   win = new BrowserWindow({
-    title: windowTitle(IDLE_STATUS),
+    title: windowTitle(IDLE_STATUS, demo),
     width: 1000,
     height: 800,
     minWidth: 600,
@@ -579,6 +593,7 @@ async function setUpUpdates() {
     isPackaged: app.isPackaged,
     portableFile: process.env.PORTABLE_EXECUTABLE_FILE,
     nodeEnv: process.env.NODE_ENV,
+    demo,
   });
   let updater: Updater | null = null;
   if (!reason) {

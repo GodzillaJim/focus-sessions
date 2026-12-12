@@ -6,6 +6,14 @@ can see when and how well you focus.
 
 Built with Electron, React and TypeScript, with all data stored locally in SQLite.
 
+![The Dashboard during a session: the timer over a mountain at night, with today's focus and challenges beside it](docs/images/dashboard-dark.png)
+
+| Zen layout, light                                                                               | History                                                                                                              |
+| ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| ![The Zen layout: the timer over a climb towards a summit at sunset](docs/images/zen-light.png) | ![History: today in a sentence, a 12-week map, today's timeline and the last 30 days](docs/images/history-light.png) |
+
+_Made-up data, from [demo mode](#try-it-with-sample-data)._
+
 > **Status:** in active development toward v1.0. See the [roadmap](ROADMAP.md) for what's planned and
 > what's in progress.
 
@@ -102,6 +110,20 @@ Get-FileHash .\FocusSessions-Setup-<version>.exe
 
 **Known gap:** the installer isn't code-signed, so [Windows warns about it](#why-windows-warns-about-it).
 
+## Try it with sample data
+
+Demo mode opens the app on twelve weeks of made-up sessions and a few challenges. It has a temporary
+folder of its own and starts over each time, so it never touches your data, and your own copy can
+stay open.
+
+```powershell
+npm run demo                                                        # from source
+& "$env:LOCALAPPDATA\Programs\Focus Sessions\Focus Sessions.exe" --demo   # installed, after 0.3.1
+```
+
+Versions up to 0.3.1 don't know `--demo` and open your own data. A demo has no updates, global
+shortcuts or Windows notifications: those stay with your own copy. Closing its window quits it.
+
 ## Build from source
 
 **Prerequisites:** Windows 10 or later, Node.js 22 (see `.nvmrc`) and npm.
@@ -113,7 +135,7 @@ npm ci          # installs locked dependencies and rebuilds better-sqlite3 for E
 npm run dev     # starts Vite and launches the app with hot reload
 ```
 
-Your data lives in a `focus-sessions.db` SQLite file in the app's folder under `%APPDATA%`. Before a schema upgrade, the app saves a copy to `backups\` in the same folder (the last 5 are kept). Updates keep your data, and uninstalling asks whether to keep or delete it.
+Your data lives in a `focus-sessions.db` SQLite file in the app's folder under `%APPDATA%`. Before a schema upgrade, the app saves a copy to `backups\` in the same folder (the last 10 are kept). Updates keep your data, and uninstalling asks whether to keep or delete it.
 Logs from both processes go to `logs\main.log` in the same folder (rotated to `main.old.log`
 at 5 MB). App code logs through `createLogger(scope)` from `src/services/logger.ts` (renderer)
 or `electron/main/logger.ts` (main); `console.*` is a lint error.
@@ -179,6 +201,8 @@ formatting and lint issues are caught before they reach a commit. Bypass in an e
 | `npm run test:e2e`        | Build in test mode, then e2e tests against the real Electron app                               |
 | `npm run build`           | Typecheck, build and package for Windows                                                       |
 | `npm run dist`            | Same as `build`, never publishes                                                               |
+| `npm run demo`            | Build the app and open it on [sample data](#try-it-with-sample-data)                           |
+| `npm run screenshots`     | Retake the README's screenshots in `docs/images/` from demo mode                               |
 | `npm run preview`         | Preview the renderer build in a browser                                                        |
 | `npm run release:version` | Bump version, update CHANGELOG.md and tag from Conventional Commits                            |
 | `npm run release`         | Cut a release: checks, version bump, build, tag and GitHub Release ([docs](docs/releasing.md)) |
@@ -192,6 +216,7 @@ electron/
     sessionControls.ts, glyphs.ts  # tray menu, taskbar progress and buttons, jump list
     ipc.ts            # typed, schema-validated ipcMain.handle (ipcSchemas.ts: zod schemas)
     security.ts, csp.ts, logger.ts
+    demoMode.ts       # --demo: sample data (database/demoData.ts) in a folder of its own
     database/         # SQLite connection, migrations, repositories, IPC handlers, retention
   ipc/contract.ts     # IPC contract: every channel's arguments and result, and window.electronAPI
   preload/index.ts    # contextBridge API built from the contract (sandboxed)

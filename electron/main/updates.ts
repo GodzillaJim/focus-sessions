@@ -1,4 +1,4 @@
-import type { UpdateState } from '../ipc/contract';
+import type { UnsupportedReason, UpdateState } from '../ipc/contract';
 
 /**
  * Updates from GitHub Releases. electron-updater does the work: it reads
@@ -27,7 +27,9 @@ export function unsupportedReason(env: {
   isPackaged: boolean;
   portableFile: string | undefined;
   nodeEnv: string | undefined;
-}): 'development' | 'portable' | null {
+  demo: boolean;
+}): UnsupportedReason | null {
+  if (env.demo) return 'demo';
   if (!env.isPackaged || env.nodeEnv === 'test') return 'development';
   // The portable .exe unpacks to a temporary folder each run; there is nothing to update in place
   if (env.portableFile) return 'portable';
@@ -87,7 +89,7 @@ export interface UpdateController {
 interface ControllerOptions {
   /** null when this copy can't update; then nothing is checked. */
   updater: Updater | null;
-  reason: 'development' | 'portable' | null;
+  reason: UnsupportedReason | null;
   /** Called on every change, to tell the renderer. */
   onChange: (state: UpdateState) => void;
   /** A session is running or paused: don't restart under it. */

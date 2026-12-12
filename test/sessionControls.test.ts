@@ -67,6 +67,7 @@ describe('statusLine', () => {
       'Break next',
     );
     expect(windowTitle(IDLE_STATUS)).toBe('Focus Sessions - Ready');
+    expect(windowTitle(IDLE_STATUS, true)).toBe('Focus Sessions demo - Ready');
   });
 });
 

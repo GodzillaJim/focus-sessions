@@ -166,7 +166,7 @@ _Exit criteria: A visitor understands what it is, why it's well built, and can i
 
 - [ ] [#71](https://github.com/GodzillaJim/focus-sessions/issues/71) showcase README
 - [ ] [#72](https://github.com/GodzillaJim/focus-sessions/issues/72) architecture, data model, IPC and testing docs
-- [ ] [#73](https://github.com/GodzillaJim/focus-sessions/issues/73) demo mode with seeded data
+- [x] [#73](https://github.com/GodzillaJim/focus-sessions/issues/73) demo mode with seeded data
 - [ ] [#74](https://github.com/GodzillaJim/focus-sessions/issues/74) landing page on GitHub Pages
 - [ ] [#75](https://github.com/GodzillaJim/focus-sessions/issues/75) community health files
 - [ ] [#76](https://github.com/GodzillaJim/focus-sessions/issues/76) v1.0.0
