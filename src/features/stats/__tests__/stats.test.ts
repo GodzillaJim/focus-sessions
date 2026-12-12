@@ -213,6 +213,15 @@ const day = (date: string, sessions: SessionRecord[], extra: Partial<DailyHistor
   ...extra,
 });
 
+describe('the share of focus finished as planned', () => {
+  it('leaves breaks out, so finished breaks never push it past 100%', () => {
+    const rest = () => s(COMPLETED, { type: SessionType.SHORT_BREAK, duration: 300 });
+    const history = [day('2026-03-10', [s(COMPLETED), rest(), s(INTERRUPTED), rest(), rest()])];
+    expect(summarizeLifetime(history, NOW).overallCompletionRate).toBe(0.5);
+    expect(summarizePeriod(history, 7, NOW).completionRate).toBe(0.5);
+  });
+});
+
 describe('summarizePeriod', () => {
   it('only counts active days inside the period', () => {
     const history = [

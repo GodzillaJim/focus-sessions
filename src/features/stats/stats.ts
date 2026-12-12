@@ -105,21 +105,22 @@ export function summarizeDay(
 
 const activeDays = (days: DailyHistory[]) => days.filter((d) => d.sessions.length > 0);
 
-const focusCount = (days: DailyHistory[]) =>
-  sum(days.map((d) => d.sessions.filter(isFocus).length));
+/** Share of the days' focus sessions that ran to their planned end. Breaks don't count. */
+function focusCompletionRate(days: DailyHistory[]): number {
+  const focus = days.flatMap((d) => d.sessions.filter(isFocus));
+  return focus.length > 0 ? focus.filter(isCompletedFocus).length / focus.length : 0;
+}
 
 /** Totals for the days within the last `days` days of `now`. */
 export function summarizePeriod(history: DailyHistory[], days: number, now: number): PeriodSummary {
   const cutoff = addDays(localDate(now), -days);
   const active = activeDays(history.filter((d) => d.date >= cutoff));
   const totalFocusTime = sum(active.map((d) => d.totalFocusTime));
-  const focusSessions = focusCount(active);
   return {
     totalFocusTime,
     totalSessions: sum(active.map((d) => d.sessions.length)),
     averageDailyFocusTime: active.length > 0 ? totalFocusTime / active.length : 0,
-    completionRate:
-      focusSessions > 0 ? sum(active.map((d) => d.completedSessions)) / focusSessions : 0,
+    completionRate: focusCompletionRate(active),
     daysActive: active.length,
   };
 }
@@ -185,7 +186,6 @@ export function summarizeLifetime(history: DailyHistory[], now: number): Lifetim
   const totalSessions = sum(active.map((d) => d.sessions.length));
   const totalFocusTime = sum(active.map((d) => d.totalFocusTime));
   const totalBreakTime = sum(active.map((d) => d.totalBreakTime));
-  const focusSessions = focusCount(active);
   const streaks = dayStreaks(
     active.filter((d) => d.completedSessions > 0).map((d) => d.date),
     localDate(now),
@@ -209,8 +209,7 @@ export function summarizeLifetime(history: DailyHistory[], now: number): Lifetim
       totalSessions > 0 ? (totalFocusTime + totalBreakTime) / totalSessions : 0,
     currentDayStreak: streaks.current,
     longestDayStreak: streaks.longest,
-    overallCompletionRate:
-      focusSessions > 0 ? sum(active.map((d) => d.completedSessions)) / focusSessions : 0,
+    overallCompletionRate: focusCompletionRate(active),
     totalInterruptedSessions: sum(active.map((d) => d.interruptedSessions)),
     last7Days: summarizePeriod(history, 7, now),
     last30Days: summarizePeriod(history, 30, now),
