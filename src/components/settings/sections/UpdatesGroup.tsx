@@ -7,7 +7,7 @@ import { SettingGroup } from '../SettingRow';
 
 const log = createLogger('UpdatesGroup');
 
-const RELEASES_URL = 'https://github.com/GodzillaJim/my-clock-app/releases';
+const RELEASES_URL = 'https://github.com/GodzillaJim/focus-sessions/releases';
 
 /** The version, where updating stands, and a way to check now or restart into an update. */
 export const UpdatesGroup: React.FC = () => {

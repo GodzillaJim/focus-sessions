@@ -6,11 +6,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/GodzillaJim/my-clock-app.git"
+    "url": "git+https://github.com/GodzillaJim/focus-sessions.git"
   },
-  "homepage": "https://github.com/GodzillaJim/my-clock-app#readme",
+  "homepage": "https://github.com/GodzillaJim/focus-sessions#readme",
   "bugs": {
-    "url": "https://github.com/GodzillaJim/my-clock-app/issues"
+    "url": "https://github.com/GodzillaJim/focus-sessions/issues"
   },
   "main": "dist-electron/main/index.js",
   "private": true,
