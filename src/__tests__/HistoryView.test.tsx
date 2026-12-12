@@ -6,6 +6,7 @@ import { HistoryView } from '@/components/history/HistoryView';
 import { buildAppTheme } from '@/theme/buildAppTheme';
 import { datesUpTo, emptyDay, emptyLifetimeStats } from '@/features/stats/stats';
 import {
+  CompletionStatus,
   DEFAULT_SETTINGS,
   SessionType,
   type DailyHistory,
@@ -139,6 +140,32 @@ describe('HistoryView', () => {
     expect(selected()).toHaveAttribute('data-date', today);
     expect(selected()).toHaveAccessibleName(/, (2 h of focus|no focus)$/);
   }, 15_000);
+
+  it('shows a day that has sessions but no plan', async () => {
+    const at = Date.parse(`${today}T09:00:00`);
+    mocks.byDate.mockResolvedValue({
+      ...day(today, 40 * 60),
+      sessions: [
+        [CompletionStatus.COMPLETED, 25],
+        [CompletionStatus.INTERRUPTED, 15],
+      ].map(([completionStatus, minutes], i) => ({
+        id: `s${i}`,
+        type: SessionType.FOCUS,
+        sessionNumber: i + 1,
+        plannedDuration: 25 * 60,
+        actualDuration: Number(minutes) * 60,
+        startTime: new Date(at + i * H * 1000),
+        endTime: new Date(at + i * H * 1000 + Number(minutes) * 60_000),
+        pausedTime: 0,
+        completionStatus,
+        remainingTime: 0,
+      })),
+    });
+    renderHistory();
+    expect(
+      await screen.findByText('40 min of focus in 2 sessions, from 9:00 AM to 10:15 AM.'),
+    ).toBeInTheDocument();
+  });
 
   it('invites a first session when there is no history', async () => {
     mocks.recalculate.mockResolvedValue(emptyLifetimeStats());
