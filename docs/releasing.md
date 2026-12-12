@@ -114,7 +114,7 @@ Do this once with the first two releases, and again after changing anything in `
 5. `%APPDATA%\focus-sessions\logs\main.log` has the updater's lines (scopes `updates` and `updater`)
    if anything went wrong.
 
-## Not signed yet
+## Not signed
 
-The installers are not code-signed, so Windows SmartScreen warns on first run (_More info →
-Run anyway_). Whether to sign is decision #68.
+The installers are not code-signed, by decision ([ADR 0009](adr/0009-stay-unsigned-for-now.md)). The
+README explains what Windows shows because of it. The ADR has what to do if that changes.

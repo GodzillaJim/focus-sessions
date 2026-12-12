@@ -14,3 +14,4 @@ that changes gets a new ADR that supersedes the old one.
 | [0006](0006-windows-only.md)                      | Windows only                                         | Accepted |
 | [0007](0007-keep-challenges-replace-feedback.md)  | Keep Challenges; replace Feedback with issue reports | Accepted |
 | [0008](0008-local-checks-instead-of-hosted-ci.md) | Local checks instead of hosted CI                    | Accepted |
+| [0009](0009-stay-unsigned-for-now.md)             | Stay unsigned for now                                | Accepted |
