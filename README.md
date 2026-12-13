@@ -1,29 +1,109 @@
 # Focus Sessions
 
-A Windows desktop focus timer. Pick how long you want to work; Focus Sessions splits it into focus and
-break segments, runs them back to back, survives crashes mid-session, and keeps 90 days of history so you
-can see when and how well you focus.
+**A calm focus timer for Windows.** Say how long you want to work. Focus Sessions plans the focus and
+breaks, keeps time from the tray while you work, and shows you afterwards when you focus best.
 
-Built with Electron, React and TypeScript, with all data stored locally in SQLite.
+[![Latest release](https://img.shields.io/github/v/release/GodzillaJim/focus-sessions?label=release&color=b5532f)](https://github.com/GodzillaJim/focus-sessions/releases/latest)
+![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-6b635a)
+[![Unit test coverage](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2FGodzillaJim%2Ffocus-sessions%2Fmain%2Fvitest.config.ts&search=lines%3A%20%28%5B%5Cd.%5D%2B%29&replace=%241%25&label=unit%20coverage&color=5f7d5a)](docs/development.md#checks)
+[![MIT license](https://img.shields.io/github/license/GodzillaJim/focus-sessions?color=6b635a)](LICENSE)
 
 ![The Dashboard during a session: the timer over a mountain at night, with today's focus and challenges beside it](docs/images/dashboard-dark.png)
+
+## Install
+
+**[Download the latest release](https://github.com/GodzillaJim/focus-sessions/releases/latest)** and run
+`FocusSessions-Setup-<version>.exe`. It needs Windows 10 or later and keeps itself up to date.
+Windows warns about it the first time: [here is why, and what to do](#why-windows-warns-about-it).
+
+## What it does
+
+- **Plans the session for you.** Two hours becomes focus blocks and breaks that run back to back.
+  Pause, skip or stop from the app, the tray, the taskbar or a notification.
+- **Turns it into a climb.** Focus gains height, breaks are camps, and the light changes on the way
+  to the summit. A longer session is a bigger mountain.
+- **Survives real life.** It pauses when the computer sleeps and offers to resume after a crash.
+- **Tells you how it went, kindly.** A sentence about today, a 12-week map and your 30-day rhythm.
+  No scores, no badges.
+- **Remembers the small things.** The plain timer and stopwatch keep a history too, so a timer that
+  ended while you were away still says when.
+- **Keeps your data yours.** Everything stays on your computer: no account, no tracking.
+  The app only goes online to check for updates.
 
 | Zen layout, light                                                                               | History                                                                                                              |
 | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | ![The Zen layout: the timer over a climb towards a summit at sunset](docs/images/zen-light.png) | ![History: today in a sentence, a 12-week map, today's timeline and the last 30 days](docs/images/history-light.png) |
 
-_Made-up data, from [demo mode](#try-it-with-sample-data)._
+_Screenshots show made-up data, from [demo mode](#try-it-with-sample-data)._ The
+[feature list](docs/features.md) has the rest: three layouts, challenges, backups, shortcuts.
 
-> **Status:** in active development toward v1.0. See the [roadmap](ROADMAP.md) for what's planned and
-> what's in progress.
+## How it's built
 
-## Install
+Electron 45, React 19, strict TypeScript, MUI 9, Vite 8 and SQLite.
 
-Download `FocusSessions-Setup-<version>.exe` from the [latest release](https://github.com/GodzillaJim/focus-sessions/releases/latest) and run
-it. It needs Windows 10 or later and keeps itself up to date. To run the app without installing it,
-take `FocusSessions-<version>-portable.exe` instead.
+```mermaid
+flowchart LR
+  subgraph renderer["Renderer, sandboxed"]
+    direction TB
+    views["React views"] <-- "events, state" --> engine["Timer engine<br/>(pure state machine)"]
+    engine -- "effects as data" --> services["Services"]
+  end
+  subgraph main["Main process"]
+    direction TB
+    ipc["IPC handlers<br/>(sender check, schemas)"] --> repos["Repositories, migrations"]
+    ipc --> shell["Tray, taskbar, notifications"]
+    repos --> db[("SQLite")]
+  end
+  renderer -- "typed contract" --> main
+```
 
-### Why Windows warns about it
+- **The timer is a pure function.** [`transition(state, event)`](src/features/timer/engine/focusMachine.ts)
+  returns the next state and its side effects as data. Sleep, clock changes and crashes are
+  ordinary test cases, and every layout drives the same instance.
+  ([ADR 4](docs/adr/0004-timer-as-a-pure-state-machine.md))
+- **The renderer isn't trusted.** It is sandboxed under a strict CSP. Every call goes through
+  [one typed contract](electron/ipc/contract.ts), and the main process checks who sent it and
+  validates it before touching the database. ([Security review](docs/security.md))
+- **Your data survives upgrades.** The database is copied before each schema change, every change
+  is a transaction, and each released schema has a test that upgrades it.
+  ([migrations](electron/main/database/migrationRunner.ts))
+- **Tested like it matters.** Over 500 unit tests, and end-to-end tests that drive the real app,
+  including a crash mid-session. Coverage can only go up.
+- **Accessible.** WCAG 2.1 AA is the target, checked by axe-core on every main screen in light and
+  dark, with keyboard-only runs. Known gaps are [written down](docs/accessibility.md).
+- **On a budget.** A release must stay under fixed limits for startup code, cold start and memory:
+  about 150 KB and 0.8 s at the last baseline. ([Budgets](docs/performance.md))
+
+One command, `npm run check`, runs the types, lint, unused code, tests and build before every merge.
+The decisions behind all this, and what they cost, are in the [decision records](docs/adr/README.md).
+
+## Try it with sample data
+
+Demo mode opens the app on twelve weeks of made-up sessions and a few challenges. It has a temporary
+folder of its own and starts over each time, so it never touches your data, and your own copy can
+stay open.
+
+```powershell
+npm run demo                                                        # from source
+& "$env:LOCALAPPDATA\Programs\Focus Sessions\Focus Sessions.exe" --demo   # installed, after 0.3.1
+```
+
+Versions up to 0.3.1 don't know `--demo` and open your own data. A demo has no updates, global
+shortcuts or Windows notifications: those stay with your own copy. Closing its window quits it.
+
+## Work on it
+
+```bash
+git clone https://github.com/GodzillaJim/focus-sessions.git
+cd focus-sessions
+npm ci
+npm run dev     # needs Windows 10 or later and Node.js 22
+```
+
+[docs/development.md](docs/development.md) covers the checks, scripts, project structure and how to
+contribute. The [roadmap](ROADMAP.md) shows what is done and what is left before 1.0.
+
+## Why Windows warns about it
 
 The app isn't code-signed, because certificates cost money and this is a free project
 ([the decision](docs/adr/0009-stay-unsigned-for-now.md)). Windows can't tell who published it, so:
@@ -42,224 +122,6 @@ SHA-256 with the one GitHub shows beside the file on the release page:
 ```powershell
 Get-FileHash .\FocusSessions-Setup-<version>.exe
 ```
-
-## Features
-
-**Focus runs**
-
-- Choose a total length (quick presets, configurable) and start; the run is split into focus and break
-  segments using your focus/break durations. Blocks run back to back, or wait for you to start each
-  one (_Pause between blocks_)
-- Pause, resume, skip to the next segment, or stop; the timer shows when the current segment and the whole
-  run will end
-- Synthesized notification sounds with in-settings preview, optional tick during the last 10 seconds,
-  and Windows system notifications
-
-**On the Windows taskbar**
-
-- Control a session without opening the window. The tray menu, the buttons under the taskbar thumbnail
-  and the notifications offer the same choices as the app's own buttons: pause, resume, skip, stop
-- The taskbar button fills with the current segment's progress, turning yellow while paused
-- The jump list (right-click the taskbar button) has _Start focus_ and _Start a break_
-- Notification buttons: _Skip the break_, _Start break_ or _Start focus_ when a block waits for you,
-  and _5 more minutes_ of focus or rest
-
-**Crash recovery**
-
-- The active run is snapshotted every 5 seconds; if the app or PC goes down mid-session, the next launch
-  offers to **Resume** the remaining segments or **Dismiss** the run, which is kept in history as interrupted
-
-**History and insights**
-
-- A plain-language summary of today, a 12-week focus heatmap (arrow keys move between days), a
-  timeline of any day, and your 30-day rhythm
-- Streaks, average day start/end times and focus totals, computed from your local history
-- Sessions, plans, daily history and timer runs are kept for 90 days
-
-**More tools**
-
-- Countdown timer and stopwatch, which keep a history: each says when it last ended, so a timer that
-  finished while you were away (or the computer slept) still tells you when, and lists earlier runs
-- Challenges: multi-day goals tracked on a calendar
-- Export and import all data, back up on demand, and restore any backup (Settings → Data)
-- _Report a problem_ (settings or sidebar) opens a pre-filled GitHub issue and shows the log file to attach
-
-**Updates**
-
-- The installed app checks GitHub Releases a little after launch and every few hours, downloads a new
-  version in the background and installs it when you quit. Between sessions it offers to restart now.
-  Settings → Data shows the version and has _Check for updates_. The portable `.exe` doesn't update
-  itself
-
-**Look and feel**
-
-- Three layouts: _Zen_ (just the timer), _Dashboard_ (tool rail, timer and today), _Command Center_
-  (timer beside the session plan and today's sessions)
-- The session is drawn as a mountain climb behind the timer: focus climbs, breaks are camps,
-  and the light turns to sunset on the way to the summit. Longer sessions are bigger mountains.
-  Settings → Appearance turns it off
-- One calm style in light and dark: warm neutrals, a terracotta accent for focus and sage for
-  breaks. It follows the Windows theme unless you pick one
-- The app's background runs to the top of the window, with Windows' own minimise, maximise and close
-  buttons drawn in its colours, so the title bar is light or dark with the rest of the app
-- Lives in the system tray. Closing the window keeps it running there, or quits if you prefer
-- Global shortcuts, from any app: **Ctrl+Shift+Alt+T** brings the window to the front,
-  **Ctrl+Shift+Alt+S** starts (or resumes) a focus session
-- In-app shortcuts: **Space** starts, pauses and resumes the focus timer, **Ctrl+1–4** switch tool,
-  **Ctrl+S** settings, **Ctrl+H** history, **Esc** closes dialogs, and **?** lists them all
-- Switching tools or layouts never interrupts a running session, countdown or stopwatch
-
-**Known gap:** the installer isn't code-signed, so [Windows warns about it](#why-windows-warns-about-it).
-
-## Try it with sample data
-
-Demo mode opens the app on twelve weeks of made-up sessions and a few challenges. It has a temporary
-folder of its own and starts over each time, so it never touches your data, and your own copy can
-stay open.
-
-```powershell
-npm run demo                                                        # from source
-& "$env:LOCALAPPDATA\Programs\Focus Sessions\Focus Sessions.exe" --demo   # installed, after 0.3.1
-```
-
-Versions up to 0.3.1 don't know `--demo` and open your own data. A demo has no updates, global
-shortcuts or Windows notifications: those stay with your own copy. Closing its window quits it.
-
-## Build from source
-
-**Prerequisites:** Windows 10 or later, Node.js 22 (see `.nvmrc`) and npm.
-
-```bash
-git clone https://github.com/GodzillaJim/focus-sessions.git
-cd focus-sessions
-npm ci          # installs locked dependencies and rebuilds better-sqlite3 for Electron
-npm run dev     # starts Vite and launches the app with hot reload
-```
-
-Your data lives in a `focus-sessions.db` SQLite file in the app's folder under `%APPDATA%`. Before a schema upgrade, the app saves a copy to `backups\` in the same folder (the last 10 are kept). Updates keep your data, and uninstalling asks whether to keep or delete it.
-Logs from both processes go to `logs\main.log` in the same folder (rotated to `main.old.log`
-at 5 MB). App code logs through `createLogger(scope)` from `src/services/logger.ts` (renderer)
-or `electron/main/logger.ts` (main); `console.*` is a lint error.
-
-### Build an installer
-
-```bash
-npm run dist      # NSIS installer + portable .exe in release/<version>/, nothing published
-npm run smoke     # try that build: it starts, saves a session and loads its updater
-npm run release   # check, bump, build, tag and publish a GitHub Release (docs/releasing.md)
-```
-
-## Checks
-
-There is no hosted CI: checks run locally. **Run `npm run check` before every push** — it must pass
-before a PR is merged.
-
-```bash
-npm run check       # everything below, in order; stops at the first failure
-
-npm run typecheck   # tsc --noEmit
-npm run lint        # ESLint (typescript-eslint, react-hooks, jsx-a11y), zero warnings allowed
-npm run format:check # Prettier; `npm run format` fixes
-npm run knip        # no unused files, dependencies or exports
-npm test            # test:unit, then test:e2e
-  npm run test:unit #   unit tests (jsdom) with coverage, a few seconds, no build needed
-  npm run test:e2e  #   builds in test mode, then drives the real Electron app with Playwright
-npx vite build      # production build
-```
-
-**Coverage** is measured on unit tests (report in `coverage/index.html`). Thresholds in
-`vitest.config.ts` ratchet: the run fails if coverage drops, and they're raised automatically when it
-improves — commit the bumped numbers with your change.
-
-The first unit run after installing or upgrading dependencies can fail with an "outdated
-optimized dependency" error while Vitest re-bundles React/MUI; just run it again.
-
-**Before a release**, also run `npm run perf`: it builds the production app and fails if startup
-JavaScript, cold start or idle memory exceed the budgets in [docs/performance.md](docs/performance.md).
-
-The e2e suite launches the real Electron app against a throwaway profile in your temp directory; it
-never touches your own Focus Sessions data, and works while the app is open. Test runs take no focus,
-show no Windows notifications and play no sound (`NODE_ENV=test`), so they don't interrupt a session
-you have running. A full-screen game can still lose focus for a moment as their windows open.
-
-A **pre-commit hook** (installed by `npm ci`) runs ESLint `--fix` and Prettier on staged files, so
-formatting and lint issues are caught before they reach a commit. Bypass in an emergency with
-`git commit --no-verify`. For `git blame`, run once:
-`git config blame.ignoreRevsFile .git-blame-ignore-revs` to skip formatting-only commits.
-
-## Scripts
-
-| Command                   | Description                                                                                    |
-| ------------------------- | ---------------------------------------------------------------------------------------------- |
-| `npm run dev`             | Run the app in development with hot reload                                                     |
-| `npm run check`           | Typecheck, lint, format check, knip, all tests and production build — run before every push    |
-| `npm run typecheck`       | TypeScript type check                                                                          |
-| `npm run lint`            | ESLint with zero warnings allowed                                                              |
-| `npm run format`          | Format everything with Prettier (`format:check` only checks)                                   |
-| `npm run knip`            | Find unused files, dependencies and exports                                                    |
-| `npm test`                | Unit tests, then e2e tests                                                                     |
-| `npm run test:unit`       | Unit tests only (jsdom) — fast, no build                                                       |
-| `npm run test:e2e`        | Build in test mode, then e2e tests against the real Electron app                               |
-| `npm run build`           | Typecheck, build and package for Windows                                                       |
-| `npm run dist`            | Same as `build`, never publishes                                                               |
-| `npm run demo`            | Build the app and open it on [sample data](#try-it-with-sample-data)                           |
-| `npm run screenshots`     | Retake the README's screenshots in `docs/images/` from demo mode                               |
-| `npm run preview`         | Preview the renderer build in a browser                                                        |
-| `npm run release:version` | Bump version, update CHANGELOG.md and tag from Conventional Commits                            |
-| `npm run release`         | Cut a release: checks, version bump, build, tag and GitHub Release ([docs](docs/releasing.md)) |
-
-## Project structure
-
-```
-electron/
-  main/
-    index.ts          # app lifecycle, window, tray, global shortcuts
-    sessionControls.ts, glyphs.ts  # tray menu, taskbar progress and buttons, jump list
-    ipc.ts            # typed, schema-validated ipcMain.handle (ipcSchemas.ts: zod schemas)
-    security.ts, csp.ts, logger.ts
-    demoMode.ts       # --demo: sample data (database/demoData.ts) in a folder of its own
-    database/         # SQLite connection, migrations, repositories, IPC handlers, retention
-  ipc/contract.ts     # IPC contract: every channel's arguments and result, and window.electronAPI
-  preload/index.ts    # contextBridge API built from the contract (sandboxed)
-src/
-  components/
-    timer/            # focus timer, countdown, stopwatch, recovery banner
-    layout/           # Dashboard and Command Center layouts, sidebar, stats panel
-    history/          # history view: timeline, heatmap, trends
-    challenges/       # challenges view, calendar, create dialog
-    settings/         # settings dialog
-  features/timer/     # timer engine (pure state machines in engine/), React hooks, domain types
-  features/stats/     # pure statistics: day summaries, streaks, lifetime stats
-  theme/              # design tokens (tokens.ts) and the MUI theme generated from them
-  services/domain/    # domain services (settings, sessions, plans, history, stats, challenges)
-  services/           # data store (db.ts), notifications, sounds, crash-recovery snapshot
-  __tests__/          # unit tests (Vitest + Testing Library)
-test/                 # e2e tests (Playwright driving Electron) and main-process unit tests
-```
-
-## Tech stack
-
-Electron 45 · React 19 · TypeScript (strict) · MUI 9 · Vite 8 · better-sqlite3 · Vitest + Testing Library ·
-Playwright (Electron e2e) · knip · electron-builder (NSIS)
-
-## Accessibility
-
-The app targets WCAG 2.1 AA in light and dark. axe-core, a contrast test over the design tokens and a keyboard-only run check it on every `npm run check`; [docs/accessibility.md](docs/accessibility.md) lists what is automated, what was checked by hand and the known gaps.
-
-## Security
-
-The renderer is sandboxed with a strict CSP and reaches the main process only through a typed, schema-validated IPC contract. See [docs/security.md](docs/security.md) for the Electron checklist review, findings and accepted risks.
-
-The reasoning behind the architecture (SQLite in the main process, the IPC contract, the timer state machine, layouts, Windows-only, local checks) is recorded in [docs/adr](docs/adr/README.md).
-
-## Contributing
-
-1. Pick an issue from the [roadmap](ROADMAP.md) (`priority:high` first within a milestone)
-2. Branch from `main`, make the change, and add or update tests
-3. Run `npm run check` — it must pass
-4. Use [Conventional Commits](https://www.conventionalcommits.org) (`feat: …`, `fix: …`) — the
-   `commit-msg` hook enforces it — and give the PR a conventional title (squash merges use it)
-5. Open a PR that says `Closes #N` and ticks the matching box in `ROADMAP.md`
 
 ## License
 
