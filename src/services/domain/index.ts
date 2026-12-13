@@ -9,6 +9,7 @@ import { createPlanService } from './plans';
 import { createSessionService } from './sessions';
 import { createSettingsService } from './settings';
 import { createStatsService } from './stats';
+import { createToolRunService } from './toolRuns';
 
 export function createServices(db: FocusDb) {
   const history = createHistoryService(db);
@@ -20,6 +21,7 @@ export function createServices(db: FocusDb) {
     sessions: createSessionService(db, history),
     plans: createPlanService(db, history, stats),
     challenges: createChallengeService(db),
+    toolRuns: createToolRunService(db),
   };
 }
 

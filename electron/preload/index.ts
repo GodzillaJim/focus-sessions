@@ -115,6 +115,10 @@ const api: ElectronAPI = {
       save: invoke('db:challenges:save'),
       delete: invoke('db:challenges:delete'),
     },
+    toolRuns: {
+      save: invoke('db:toolRuns:save'),
+      list: invoke('db:toolRuns:list'),
+    },
     kv: {
       // The channel carries a union of keys; the key decides the value's type
       get: <K extends keyof KvValues>(key: K) =>

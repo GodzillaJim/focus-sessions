@@ -31,6 +31,7 @@ export const DATA_TABLES = [
   'challenges',
   'challenge_days',
   'feedback',
+  'tool_runs',
 ] as const;
 
 export const EXPORT_FORMAT = 'focus-sessions-export';

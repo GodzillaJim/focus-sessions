@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
     addSession: vi.fn(() => Promise.resolve()),
     saveSessionPlan: vi.fn(() => Promise.resolve()),
     recalculateLifetimeStats: vi.fn(() => Promise.resolve()),
+    addToolRun: vi.fn(() => Promise.resolve()),
   },
   persistenceService: {
     savePlanSnapshot: vi.fn(),
@@ -17,6 +18,8 @@ const mocks = vi.hoisted(() => ({
   notificationService: {
     showNotification: vi.fn(),
     playTickSound: vi.fn(() => Promise.resolve()),
+    clockTime: (at: number) =>
+      new Date(at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
   },
 }));
 
@@ -25,6 +28,7 @@ vi.mock('@/services/domain', () => ({
     sessions: { add: mocks.focusStorage.addSession },
     plans: { save: mocks.focusStorage.saveSessionPlan },
     stats: { recalculate: mocks.focusStorage.recalculateLifetimeStats },
+    toolRuns: { add: mocks.focusStorage.addToolRun },
   },
 }));
 vi.mock('@/services/persistenceService', () => ({ persistenceService: mocks.persistenceService }));
@@ -82,6 +86,33 @@ describe('useCountdown', () => {
     expect(result.current.isActive).toBe(false);
     expect(mocks.notificationService.showNotification).not.toHaveBeenCalled();
   });
+
+  it('says and records when it ended, not when the computer woke up', async () => {
+    const started = Date.now();
+    const { result } = renderHook(() => useCountdown());
+    act(() => result.current.actions.start(10 * 60));
+    // Asleep for two hours: the clock moves on, the interval doesn't run
+    vi.setSystemTime(started + 2 * 3_600_000);
+    await advance(250);
+
+    expect(mocks.notificationService.showNotification).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Timer done', body: 'Your 10 min timer ended at 9:10 AM.' }),
+    );
+    expect(mocks.focusStorage.addToolRun).toHaveBeenCalledTimes(1);
+    expect(mocks.focusStorage.addToolRun).toHaveBeenCalledWith(
+      expect.objectContaining({ tool: 'timer', startedAt: started, endedAt: started + 600_000 }),
+    );
+  });
+
+  it('records a timer that was reset partway', async () => {
+    const { result } = renderHook(() => useCountdown());
+    act(() => result.current.actions.start(60));
+    await advance(20_000);
+    act(() => result.current.actions.reset());
+    expect(mocks.focusStorage.addToolRun).toHaveBeenCalledWith(
+      expect.objectContaining({ plannedMs: 60_000, elapsedMs: 20_000 }),
+    );
+  });
 });
 
 describe('useStopwatch', () => {
@@ -101,6 +132,30 @@ describe('useStopwatch', () => {
     act(() => result.current.actions.reset());
     expect(result.current.elapsedMs).toBe(0);
     expect(result.current.laps).toEqual([]);
+  });
+
+  it('records the run whenever it stops, once per stop', async () => {
+    const add = mocks.focusStorage.addToolRun;
+    const { result } = renderHook(() => useStopwatch());
+    act(() => result.current.actions.toggle());
+    await advance(5000);
+    act(() => result.current.actions.lap());
+    expect(add).not.toHaveBeenCalled();
+
+    act(() => result.current.actions.toggle());
+    expect(add).toHaveBeenLastCalledWith(
+      expect.objectContaining({ tool: 'stopwatch', elapsedMs: 5000, laps: 1 }),
+    );
+    // Cleared while paused: already recorded
+    act(() => result.current.actions.reset());
+    expect(add).toHaveBeenCalledTimes(1);
+
+    // Cleared while running
+    act(() => result.current.actions.toggle());
+    await advance(3000);
+    act(() => result.current.actions.reset());
+    expect(add).toHaveBeenCalledTimes(2);
+    expect(add).toHaveBeenLastCalledWith(expect.objectContaining({ elapsedMs: 3000, laps: 0 }));
   });
 });
 

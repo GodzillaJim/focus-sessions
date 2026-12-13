@@ -1,4 +1,9 @@
-import { SessionNotification, AppSettings } from '@/features/timer/types';
+import {
+  DEFAULT_SETTINGS,
+  SessionNotification,
+  AppSettings,
+  formatTime,
+} from '@/features/timer/types';
 import { renderSound, soundFor, type SoundCue, type SoundSet } from './sounds';
 import { createLogger } from '@/services/logger';
 
@@ -23,6 +28,11 @@ class NotificationService {
 
   setSettings(settings: AppSettings): void {
     this.settings = settings;
+  }
+
+  /** A time of day for a notification's text, in the 12h or 24h format chosen in Settings. */
+  clockTime(at: number): string {
+    return formatTime(new Date(at), (this.settings ?? DEFAULT_SETTINGS).timeFormat);
   }
 
   async showNotification(notification: SessionNotification): Promise<void> {

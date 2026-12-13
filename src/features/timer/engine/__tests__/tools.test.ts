@@ -3,6 +3,7 @@ import { readClock, startClock, stopClock, stoppedClock } from '../clock';
 import {
   countdownProgress,
   countdownRemainingSeconds,
+  countdownRun,
   countdownTransition,
   initialCountdownState,
   type CountdownEvent,
@@ -12,6 +13,7 @@ import {
   initialStopwatchState,
   isStopwatchRunning,
   stopwatchElapsedMs,
+  stopwatchRun,
   stopwatchTransition,
 } from '../stopwatch';
 import { focusSummary, formatClock } from '../format';
@@ -73,6 +75,62 @@ describe('countdown', () => {
     expect(effects).toEqual([]);
   });
 
+  it('finishes, rather than pausing at zero, when Pause comes after the end', () => {
+    const started = run([{ type: 'START', now: T0, seconds: 5 }]).state;
+    const { state, effects } = run([{ type: 'PAUSE', now: T0 + 6000 }], started);
+    expect(state).toBe(initialCountdownState);
+    expect(effects).toEqual(['finished']);
+  });
+
+  describe('its record', () => {
+    const start: CountdownEvent = { type: 'START', now: T0, seconds: 60 };
+
+    it('ends when the time ran out, however late that was noticed (asleep, say)', () => {
+      const { state } = run([start]);
+      expect(countdownRun(state, T0 + 3_600_000)).toEqual({
+        id: `timer-${T0}`,
+        tool: 'timer',
+        startedAt: T0,
+        endedAt: T0 + 60_000,
+        plannedMs: 60_000,
+        elapsedMs: 60_000,
+        laps: 0,
+      });
+    });
+
+    it('moves the end by the time spent paused', () => {
+      const { state } = run([
+        start,
+        { type: 'PAUSE', now: T0 + 10_000 },
+        { type: 'RESUME', now: T0 + 40_000 },
+      ]);
+      expect(countdownRun(state, T0 + 500_000)).toMatchObject({
+        startedAt: T0,
+        endedAt: T0 + 90_000,
+        elapsedMs: 60_000,
+      });
+    });
+
+    it('stopped early, ends when it last ran', () => {
+      const running = run([start]).state;
+      expect(countdownRun(running, T0 + 20_000)).toMatchObject({
+        endedAt: T0 + 20_000,
+        elapsedMs: 20_000,
+        plannedMs: 60_000,
+      });
+      // Paused, then reset much later: it stopped at the pause
+      const paused = run([{ type: 'PAUSE', now: T0 + 20_000 }], running).state;
+      expect(countdownRun(paused, T0 + 900_000)).toMatchObject({
+        endedAt: T0 + 20_000,
+        elapsedMs: 20_000,
+      });
+    });
+
+    it('is nothing while idle', () => {
+      expect(countdownRun(initialCountdownState, T0)).toBeNull();
+    });
+  });
+
   it('ignores events that do not apply', () => {
     const idle = initialCountdownState;
     for (const e of [
@@ -111,6 +169,30 @@ describe('stopwatch', () => {
     expect(stopwatchTransition(s, { type: 'LAP', now: T0 + 6000 })).toBe(s); // no laps while paused
 
     expect(stopwatchTransition(s, { type: 'RESET' })).toBe(initialStopwatchState);
+  });
+
+  it('keeps one record across pauses, ending when it last stopped', () => {
+    expect(stopwatchRun(initialStopwatchState, T0)).toBeNull();
+    let s = stopwatchTransition(initialStopwatchState, { type: 'TOGGLE', now: T0 });
+    s = stopwatchTransition(s, { type: 'LAP', now: T0 + 1500 });
+    const first = stopwatchRun(s, T0 + 5000);
+    expect(first).toEqual({
+      id: `stopwatch-${T0}`,
+      tool: 'stopwatch',
+      startedAt: T0,
+      endedAt: T0 + 5000,
+      plannedMs: null,
+      elapsedMs: 5000,
+      laps: 1,
+    });
+
+    s = stopwatchTransition(s, { type: 'TOGGLE', now: T0 + 5000 });
+    s = stopwatchTransition(s, { type: 'TOGGLE', now: T0 + 60_000 });
+    expect(stopwatchRun(s, T0 + 62_000)).toEqual({
+      ...first,
+      endedAt: T0 + 62_000,
+      elapsedMs: 7000,
+    });
   });
 });
 

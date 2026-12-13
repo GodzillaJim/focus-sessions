@@ -84,7 +84,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             />
           </Box>
           <Box hidden={currentTool !== 2} sx={{ ...panel, width: '100%', maxWidth: 500 }}>
-            <ZenStopwatch />
+            <ZenStopwatch timeFormat={settings.timeFormat} />
           </Box>
           {currentTool === 3 && (
             // A list reads from the top, unlike the timers, which sit in the middle

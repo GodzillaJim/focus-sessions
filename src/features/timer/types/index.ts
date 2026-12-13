@@ -37,6 +37,20 @@ export interface SessionRecord {
   remainingTime: number; // in seconds for active sessions
 }
 
+/** One run of the timer or stopwatch tool. Times are epoch ms. */
+export interface ToolRun {
+  readonly id: string;
+  tool: 'timer' | 'stopwatch';
+  startedAt: number;
+  /** When it last stopped. For a timer that ran out, when it ran out, noticed or not. */
+  endedAt: number;
+  /** The length a timer was set to; null for the stopwatch. */
+  plannedMs: number | null;
+  /** Time on the clock, without pauses. */
+  elapsedMs: number;
+  laps: number;
+}
+
 // Daily session history and statistics
 export interface DailyHistory {
   date: string; // YYYY-MM-DD format

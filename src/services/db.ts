@@ -4,7 +4,13 @@
  * in-memory store with the same interface stands in; nothing is persisted.
  */
 import type { ElectronAPI, KvKey, KvValues, PlanSnapshot } from '../../electron/ipc/contract';
-import type { Challenge, DailyHistory, SessionPlan, SessionRecord } from '@/features/timer/types';
+import type {
+  Challenge,
+  DailyHistory,
+  SessionPlan,
+  SessionRecord,
+  ToolRun,
+} from '@/features/timer/types';
 import { createLogger } from '@/services/logger';
 import { addDays, localDate, startOfLocalDay } from '@/lib/dates';
 
@@ -28,6 +34,7 @@ export function createMemoryDb(): FocusDb {
   const plans = new Map<string, SessionPlan>();
   const histories = new Map<string, DailyHistory>();
   const challenges = new Map<string, Challenge>();
+  const toolRuns = new Map<string, ToolRun>();
   const kv = new Map<KvKey, unknown>();
   let snapshot: PlanSnapshot | null = null;
 
@@ -100,6 +107,15 @@ export function createMemoryDb(): FocusDb {
       getById: async (id) => copy(challenges.get(id) ?? null),
       save: async (c) => void challenges.set(c.id, copy(c)),
       delete: async (id) => void challenges.delete(id),
+    },
+    toolRuns: {
+      save: async (run) => void toolRuns.set(run.id, copy(run)),
+      list: async (tool) =>
+        copy(
+          [...toolRuns.values()]
+            .filter((run) => run.tool === tool)
+            .sort((a, b) => b.endedAt - a.endedAt),
+        ),
     },
     kv: {
       get: async <K extends KvKey>(key: K) => copy((kv.get(key) as KvValues[K]) ?? null),
