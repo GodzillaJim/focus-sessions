@@ -411,7 +411,9 @@ async function createWindow() {
   // Show window when ready
   win.once('ready-to-show', () => {
     if (win) {
-      win.show();
+      // A test run must not take the keyboard from whatever the person is doing
+      if (isTestRun) win.showInactive();
+      else win.show();
 
       if (process.platform === 'darwin') {
         win.setVisibleOnAllWorkspaces(true);
@@ -629,7 +631,7 @@ let shownNotification: Notification | null = null;
 
 /**
  * Test runs (NODE_ENV=test) share the desktop with the person's own copy of the
- * app: they show no Windows notifications and play no sound. Notifications are
+ * app: they take no focus when they open, show no Windows notifications and play no sound. Notifications are
  * kept here instead, for the e2e suite to read.
  */
 const isTestRun = process.env.NODE_ENV === 'test';

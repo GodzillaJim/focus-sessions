@@ -6,6 +6,7 @@ import * as dailyHistoryRepo from './repositories/dailyHistoryRepo';
 import * as challengeRepo from './repositories/challengeRepo';
 import * as kvRepo from './repositories/kvRepo';
 import * as snapshotRepo from './repositories/snapshotRepo';
+import * as toolRunRepo from './repositories/toolRunRepo';
 
 /** Database channels of the IPC contract; arguments are schema-validated by `handle`. */
 export function registerDatabaseHandlers(db: Database.Database): void {
@@ -45,6 +46,10 @@ export function registerDatabaseHandlers(db: Database.Database): void {
   handle('db:challenges:getById', (id) => challengeRepo.getById(db, id));
   handle('db:challenges:save', (challenge) => challengeRepo.saveWithDays(db, challenge));
   handle('db:challenges:delete', (id) => challengeRepo.deleteById(db, id));
+
+  // Timer and stopwatch history
+  handle('db:toolRuns:save', (run) => toolRunRepo.save(db, run));
+  handle('db:toolRuns:list', (tool) => toolRunRepo.list(db, tool));
 
   // Key-value documents (app state, lifetime stats)
   handle('db:kv:get', (key) => kvRepo.get(db, key));

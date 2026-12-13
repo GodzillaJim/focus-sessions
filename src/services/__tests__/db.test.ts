@@ -147,6 +147,24 @@ describe('in-memory FocusDb', () => {
     expect(await db.challenges.getById('old')).toBeNull();
   });
 
+  it('lists each tool’s runs, the last to end first, replacing one saved again', async () => {
+    const db = createMemoryDb();
+    const run = (id: string, endedAt: number, tool: 'timer' | 'stopwatch' = 'timer') => ({
+      id,
+      tool,
+      startedAt: 0,
+      endedAt,
+      plannedMs: null,
+      elapsedMs: 5000,
+      laps: 0,
+    });
+    await db.toolRuns.save(run('a', 1000));
+    await db.toolRuns.save(run('b', 2000));
+    await db.toolRuns.save(run('c', 4000, 'stopwatch'));
+    await db.toolRuns.save(run('a', 3000));
+    expect((await db.toolRuns.list('timer')).map((r) => r.id)).toEqual(['a', 'b']);
+  });
+
   it('stores key-value documents and the plan snapshot', async () => {
     const db = createMemoryDb();
     expect(await db.kv.get('app_state')).toBeNull();

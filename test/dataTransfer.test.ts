@@ -17,6 +17,7 @@ import * as planRepo from '../electron/main/database/repositories/planRepo';
 import * as challengeRepo from '../electron/main/database/repositories/challengeRepo';
 import * as kvRepo from '../electron/main/database/repositories/kvRepo';
 import * as snapshotRepo from '../electron/main/database/repositories/snapshotRepo';
+import * as toolRunRepo from '../electron/main/database/repositories/toolRunRepo';
 import {
   ChallengeDayStatus,
   ChallengeStatus,
@@ -98,6 +99,15 @@ function seed(db: Database.Database, sessionId = 's1') {
     currentStreak: 1,
     longestStreak: 1,
   });
+  toolRunRepo.save(db, {
+    id: 'timer-1',
+    tool: 'timer',
+    startedAt: Date.now() - 3_600_000,
+    endedAt: Date.now() - 3_000_000,
+    plannedMs: 600_000,
+    elapsedMs: 600_000,
+    laps: 0,
+  });
   kvRepo.set(db, 'app_state', { settings: { focusDuration: 40 } } as never);
 }
 
@@ -129,8 +139,28 @@ describe('export and import', () => {
     const result = importData(target, JSON.stringify(file), dirs, T);
 
     expect(tablesOf(target)).toEqual(file.tables);
-    expect(result.counts).toMatchObject({ sessions: 1, session_plans: 1, challenges: 1 });
+    expect(result.counts).toMatchObject({
+      sessions: 1,
+      session_plans: 1,
+      challenges: 1,
+      tool_runs: 1,
+    });
     expect(fs.readdirSync(dirs.scratch)).toEqual([]); // scratch file cleaned up
+  });
+
+  it('imports an export from before the timer kept a history (schema 2)', () => {
+    const source = freshDb('source.db');
+    seed(source);
+    const file = exportData(source, '0.3.1', T);
+    const { tool_runs: _added, ...tables } = file.tables;
+    const target = freshDb('target.db');
+    const result = importData(
+      target,
+      JSON.stringify({ ...file, schemaVersion: 2, tables }),
+      dirs,
+      T,
+    );
+    expect(result.counts).toMatchObject({ sessions: 1, tool_runs: 0 });
   });
 
   it('replaces the existing data, backing it up first', () => {

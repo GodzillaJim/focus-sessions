@@ -53,6 +53,12 @@ describe('IPC argument schemas', () => {
     expect(valid('db:sessions:save', [session])).toBe(true);
     expect(valid('db:plans:save', [plan])).toBe(true);
     expect(valid('db:sessions:getHistory', [])).toBe(true);
+    const run = { id: 'timer-1', tool: 'timer', startedAt: 1, endedAt: 2, elapsedMs: 1, laps: 0 };
+    expect(valid('db:toolRuns:save', [{ ...run, plannedMs: 600_000 }])).toBe(true);
+    expect(valid('db:toolRuns:save', [{ ...run, plannedMs: null }])).toBe(true);
+    expect(valid('db:toolRuns:save', [{ ...run, plannedMs: null, tool: 'kettle' }])).toBe(false);
+    expect(valid('db:toolRuns:list', ['stopwatch'])).toBe(true);
+    expect(valid('db:toolRuns:list', ['kettle'])).toBe(false);
     expect(valid('db:sessions:getHistory', [50])).toBe(true);
     expect(valid('app:reportProblem', [])).toBe(true);
     expect(valid('db:kv:set', ['app_state', { version: '1.0.0' }])).toBe(true);

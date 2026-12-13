@@ -9,6 +9,7 @@ import * as dailyHistoryRepo from '../electron/main/database/repositories/dailyH
 import * as challengeRepo from '../electron/main/database/repositories/challengeRepo';
 import * as kvRepo from '../electron/main/database/repositories/kvRepo';
 import * as snapshotRepo from '../electron/main/database/repositories/snapshotRepo';
+import * as toolRunRepo from '../electron/main/database/repositories/toolRunRepo';
 import { useTimezone } from '../src/__tests__/timezone';
 import {
   ChallengeDayStatus,
@@ -19,6 +20,7 @@ import {
   type DailyHistory,
   type SessionPlan,
   type SessionRecord,
+  type ToolRun,
 } from '../src/features/timer/types';
 
 // Mid-day UTC, so local and UTC dates agree in any time zone the tests run in
@@ -342,6 +344,40 @@ describe('challengeRepo', () => {
     challengeRepo.deleteById(db, 'c1');
     expect(challengeRepo.getAll(db)).toEqual([]);
     expect(count('challenge_days')).toBe(0);
+  });
+});
+
+describe('toolRunRepo', () => {
+  const run = (id: string, endedAt: number, extra: Partial<ToolRun> = {}): ToolRun => ({
+    id,
+    tool: 'timer',
+    startedAt: endedAt - 600_000,
+    endedAt,
+    plannedMs: 600_000,
+    elapsedMs: 600_000,
+    laps: 0,
+    ...extra,
+  });
+
+  it('lists each tool’s runs, the last to end first', () => {
+    const stopwatch = run('c', NOW, { tool: 'stopwatch', plannedMs: null, laps: 3 });
+    toolRunRepo.save(db, run('b', NOW));
+    toolRunRepo.save(db, run('a', NOW - DAY));
+    toolRunRepo.save(db, stopwatch);
+    expect(toolRunRepo.list(db, 'timer').map((r) => r.id)).toEqual(['b', 'a']);
+    expect(toolRunRepo.list(db, 'stopwatch')).toEqual([stopwatch]);
+  });
+
+  it('replaces a run saved again, as when a stopwatch is resumed', () => {
+    toolRunRepo.save(db, run('a', NOW - 1000));
+    toolRunRepo.save(db, run('a', NOW));
+    expect(toolRunRepo.list(db, 'timer')).toEqual([run('a', NOW)]);
+  });
+
+  it(`prunes runs older than ${RETENTION_DAYS} days on save`, () => {
+    toolRunRepo.save(db, run('old', NOW - (RETENTION_DAYS + 1) * DAY));
+    toolRunRepo.save(db, run('new', NOW));
+    expect(toolRunRepo.list(db, 'timer').map((r) => r.id)).toEqual(['new']);
   });
 });
 

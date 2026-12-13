@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   countdownProgress,
   countdownRemainingSeconds,
+  countdownRun,
   countdownTransition,
   initialCountdownState,
   type CountdownEvent,
@@ -10,9 +11,11 @@ import {
   initialStopwatchState,
   isStopwatchRunning,
   stopwatchElapsedMs,
+  stopwatchRun,
   stopwatchTransition,
   type StopwatchEvent,
 } from '@/features/timer/engine/stopwatch';
+import { services } from '@/services/domain';
 import { notificationService } from '@/services/notificationService';
 import { useTickSound } from './useTickSound';
 
@@ -36,16 +39,20 @@ export function useCountdown() {
 
   const dispatch = useCallback(
     (event: CountdownEvent) => {
+      const at = 'now' in event ? event.now : Date.now();
+      const run = countdownRun(stateRef.current, at);
       const { state: next, effects } = countdownTransition(stateRef.current, event);
       stateRef.current = next;
       setState(next);
-      setNow('now' in event ? event.now : Date.now());
-      if (effects.includes('finished')) {
+      setNow(at);
+      // Over, at zero or by a reset
+      if (run && next.phase === 'idle') void services.toolRuns.add(run);
+      if (run && effects.includes('finished')) {
         notificationService.showNotification({
           type: 'session_complete',
           cue: 'timer-done',
           title: 'Timer done',
-          body: 'Your countdown has finished.',
+          body: `Your ${Math.round(run.plannedMs! / 60_000)} min timer ended at ${notificationService.clockTime(run.endedAt)}.`,
           timestamp: new Date(),
         });
       }
@@ -85,13 +92,21 @@ export function useCountdown() {
 /** The stopwatch tool, with laps. */
 export function useStopwatch() {
   const [state, setState] = useState(initialStopwatchState);
+  const stateRef = useRef(state);
   const running = isStopwatchRunning(state);
   const [now, setNow] = useNow(running, 31);
 
   const dispatch = useCallback(
     (event: StopwatchEvent) => {
-      setState((prev) => stopwatchTransition(prev, event));
-      setNow('now' in event ? event.now : Date.now());
+      const at = 'now' in event ? event.now : Date.now();
+      const previous = stateRef.current;
+      stateRef.current = stopwatchTransition(previous, event);
+      setState(stateRef.current);
+      setNow(at);
+      if (isStopwatchRunning(previous) && !isStopwatchRunning(stateRef.current)) {
+        const run = stopwatchRun(previous, at);
+        if (run) void services.toolRuns.add(run);
+      }
     },
     [setNow],
   );

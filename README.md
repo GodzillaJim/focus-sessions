@@ -74,11 +74,12 @@ Get-FileHash .\FocusSessions-Setup-<version>.exe
 - A plain-language summary of today, a 12-week focus heatmap (arrow keys move between days), a
   timeline of any day, and your 30-day rhythm
 - Streaks, average day start/end times and focus totals, computed from your local history
-- Sessions, plans and daily history are kept for 90 days
+- Sessions, plans, daily history and timer runs are kept for 90 days
 
 **More tools**
 
-- Countdown timer and stopwatch
+- Countdown timer and stopwatch, which keep a history: each says when it last ended, so a timer that
+  finished while you were away (or the computer slept) still tells you when, and lists earlier runs
 - Challenges: multi-day goals tracked on a calendar
 - Export and import all data, back up on demand, and restore any backup (Settings → Data)
 - _Report a problem_ (settings or sidebar) opens a pre-filled GitHub issue and shows the log file to attach
@@ -177,9 +178,9 @@ optimized dependency" error while Vitest re-bundles React/MUI; just run it again
 JavaScript, cold start or idle memory exceed the budgets in [docs/performance.md](docs/performance.md).
 
 The e2e suite launches the real Electron app against a throwaway profile in your temp directory; it
-never touches your own Focus Sessions data, and works while the app is open. Test runs show no
-Windows notifications and play no sound (`NODE_ENV=test`), so they don't interrupt a session you
-have running.
+never touches your own Focus Sessions data, and works while the app is open. Test runs take no focus,
+show no Windows notifications and play no sound (`NODE_ENV=test`), so they don't interrupt a session
+you have running. A full-screen game can still lose focus for a moment as their windows open.
 
 A **pre-commit hook** (installed by `npm ci`) runs ESLint `--fix` and Prettier on staged files, so
 formatting and lint issues are caught before they reach a commit. Bypass in an emergency with

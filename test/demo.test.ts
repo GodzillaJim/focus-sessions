@@ -14,6 +14,7 @@ import * as dailyHistoryRepo from '../electron/main/database/repositories/dailyH
 import * as challengeRepo from '../electron/main/database/repositories/challengeRepo';
 import * as kvRepo from '../electron/main/database/repositories/kvRepo';
 import * as snapshotRepo from '../electron/main/database/repositories/snapshotRepo';
+import * as toolRunRepo from '../electron/main/database/repositories/toolRunRepo';
 import { ipcArgSchemas } from '../electron/main/ipcSchemas';
 import { challengeProgress, summarizeDay } from '../src/features/stats/stats';
 import { addDays, localDate } from '../src/lib/dates';
@@ -133,6 +134,17 @@ describe('the sample data', () => {
         createdAt: 0,
         updatedAt: 0,
       });
+    }
+  });
+
+  it.each(['timer', 'stopwatch'] as const)('has earlier %s runs, all in the past', (tool) => {
+    const { now } = openAt(afternoon);
+    const runs = toolRunRepo.list(db, tool);
+    expect(runs.length).toBeGreaterThan(2);
+    for (const run of runs) {
+      ipcArgSchemas['db:toolRuns:save'].parse([run]);
+      expect(run.endedAt).toBeLessThan(now);
+      expect(run.endedAt - run.startedAt).toBeGreaterThanOrEqual(run.elapsedMs);
     }
   });
 

@@ -14,6 +14,7 @@ import type {
   LifetimeStats,
   SessionPlan,
   SessionRecord,
+  ToolRun,
 } from '../../src/features/timer/types';
 import type {
   NotificationAction,
@@ -138,6 +139,12 @@ export interface InvokeChannels {
   'db:challenges:save': { args: [challenge: Challenge]; result: void };
   'db:challenges:delete': { args: [id: string]; result: void };
 
+  // Timer and stopwatch history
+  /** Adds a run, or replaces the one with its id. */
+  'db:toolRuns:save': { args: [run: ToolRun]; result: void };
+  /** One tool's runs, the last to end first. */
+  'db:toolRuns:list': { args: [tool: ToolRun['tool']]; result: ToolRun[] };
+
   // Key-value documents
   'db:kv:get': { args: [key: KvKey]; result: KvValues[KvKey] | null };
   'db:kv:set': { args: KvEntry; result: void };
@@ -230,6 +237,10 @@ export interface ElectronAPI {
       getById: Invoker<'db:challenges:getById'>;
       save: Invoker<'db:challenges:save'>;
       delete: Invoker<'db:challenges:delete'>;
+    };
+    toolRuns: {
+      save: Invoker<'db:toolRuns:save'>;
+      list: Invoker<'db:toolRuns:list'>;
     };
     kv: {
       get: <K extends KvKey>(key: K) => Promise<KvValues[K] | null>;

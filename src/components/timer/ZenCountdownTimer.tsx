@@ -14,7 +14,9 @@ import { useCountdownTool } from '@/features/timer/ToolTimersContext';
 import { formatClock } from '@/features/timer/engine/format';
 import { formatTime, type AppSettings } from '@/features/timer/types';
 import { motion, typography } from '@/theme/tokens';
+import { useMinute } from '@/features/timer/hooks/useToolRuns';
 import { ControlRow, revealStyles } from './ControlRow';
+import { ToolHistory } from './ToolHistory';
 
 interface ZenCountdownTimerProps {
   onRunningStateChange?: (isRunning: boolean) => void;
@@ -43,6 +45,8 @@ export const ZenCountdownTimer: React.FC<ZenCountdownTimerProps> = ({
     setMinutes((value) => Math.max(1, Math.min(480, value + delta)));
   };
 
+  // Keeps "Ends …" right on a screen left open before starting
+  useMinute();
   const endsAt = formatTime(
     new Date(isActive ? countdown.endsAt : Date.now() + minutes * 60_000),
     timeFormat,
@@ -196,6 +200,9 @@ export const ZenCountdownTimer: React.FC<ZenCountdownTimerProps> = ({
             </ToggleButton>
           ))}
         </ToggleButtonGroup>
+        <Box sx={{ mt: 1.5 }}>
+          <ToolHistory tool="timer" timeFormat={timeFormat} />
+        </Box>
       </Box>
     </Box>
   );

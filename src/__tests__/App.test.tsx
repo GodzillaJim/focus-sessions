@@ -33,6 +33,11 @@ vi.mock('@/services/domain', () => ({
         return { ...defaults, ...mocks.settings, layout };
       }),
     },
+    toolRuns: {
+      add: vi.fn(() => Promise.resolve()),
+      list: vi.fn(() => Promise.resolve([])),
+      onChange: vi.fn(() => () => {}),
+    },
     plans: {
       reconcileOrphans: vi.fn(() => Promise.resolve([])),
       forDate: vi.fn(() => Promise.resolve([])),

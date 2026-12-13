@@ -29,6 +29,7 @@ import {
   type DailyHistory,
   type SessionPlan,
   type SessionRecord,
+  type ToolRun,
 } from '../../../src/features/timer/types';
 import { addDays, localDate, startOfLocalDay } from '../../../src/lib/dates';
 import * as challengeRepo from './repositories/challengeRepo';
@@ -36,6 +37,7 @@ import * as dailyHistoryRepo from './repositories/dailyHistoryRepo';
 import * as kvRepo from './repositories/kvRepo';
 import * as planRepo from './repositories/planRepo';
 import * as sessionRepo from './repositories/sessionRepo';
+import * as toolRunRepo from './repositories/toolRunRepo';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -205,6 +207,33 @@ function runChallenge(sample: SampleChallenge, today: string, now: number): Chal
   return { ...marked, status: challengeStatus(marked, today) };
 }
 
+/** Earlier runs of the timer and stopwatch: minutes ago, and minutes on the clock. */
+const TOOL_RUNS: { ago: number; ran: number; planned?: number; laps?: number }[] = [
+  { ago: 38, ran: 10, planned: 10 },
+  { ago: 190, ran: 15, planned: 15 },
+  { ago: 1_500, ran: 3.4, planned: 5 },
+  { ago: 1_610, ran: 30, planned: 30 },
+  { ago: 55, ran: 7.3, laps: 3 },
+  { ago: 1_460, ran: 21.6 },
+  { ago: 4_400, ran: 12.1, laps: 5 },
+];
+
+function toolRun({ ago, ran, planned, laps = 0 }: (typeof TOOL_RUNS)[number], now: number) {
+  const endedAt = now - ago * MINUTE;
+  const elapsedMs = ran * MINUTE;
+  const tool: ToolRun['tool'] = planned ? 'timer' : 'stopwatch';
+  const plannedMs = planned ? planned * MINUTE : null;
+  return {
+    id: `demo-${tool}-${ago}`,
+    tool,
+    startedAt: endedAt - elapsedMs,
+    endedAt,
+    plannedMs,
+    elapsedMs,
+    laps,
+  };
+}
+
 const SETTINGS: AppSettings = {
   ...DEFAULT_SETTINGS,
   // Opens on the layout that shows today beside the timer
@@ -235,6 +264,7 @@ export function seedDemo(db: Database.Database, now = Date.now()): void {
     for (const sample of CHALLENGES) {
       challengeRepo.saveWithDays(db, runChallenge(sample, today, now));
     }
+    for (const run of TOOL_RUNS) toolRunRepo.save(db, toolRun(run, now));
     kvRepo.set(db, 'lifetime_stats', summarizeLifetime(history, now));
     kvRepo.set(db, 'app_state', {
       version: '1.0.0',

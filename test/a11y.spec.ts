@@ -124,7 +124,19 @@ describe('accessibility (WCAG 2.1 AA)', () => {
       await check('zen focus, running');
       await page.getByRole('button', { name: 'Stop session' }).click();
       await page.getByRole('tab', { name: 'Timer' }).click();
+      if (scheme === 'light') {
+        // A timer and a stopwatch run, for the lists of earlier ones
+        await page.getByRole('button', { name: 'Start timer' }).click();
+        await page.waitForTimeout(1100);
+        await page.getByRole('button', { name: 'Reset' }).click();
+      }
+      await page.getByRole('button', { name: 'Earlier timers' }).waitFor();
       await check('zen timer');
+      await page.getByRole('button', { name: 'Earlier timers' }).click();
+      await page.getByRole('dialog', { name: 'Earlier timers' }).waitFor();
+      await check('earlier timers');
+      await page.keyboard.press('Escape');
+      await page.getByRole('dialog').waitFor({ state: 'hidden' });
       await page.getByRole('tab', { name: 'Stopwatch' }).click();
       await check('zen stopwatch');
       await page.getByRole('tab', { name: 'Focus' }).click();

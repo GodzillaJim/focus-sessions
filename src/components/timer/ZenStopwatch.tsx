@@ -4,10 +4,13 @@ import { PlayArrow, Pause, RestartAlt, Flag } from '@mui/icons-material';
 import { CircularTimerRing } from './CircularTimerRing';
 import { useStopwatchTool } from '@/features/timer/ToolTimersContext';
 import { motion, typography } from '@/theme/tokens';
+import type { AppSettings } from '@/features/timer/types';
 import { ControlRow, revealStyles } from './ControlRow';
+import { ToolHistory } from './ToolHistory';
 
 interface ZenStopwatchProps {
   onRunningStateChange?: (isRunning: boolean) => void;
+  timeFormat?: AppSettings['timeFormat'];
 }
 
 /** `mm:ss.cc`, or `hh:mm:ss` from an hour on. */
@@ -24,7 +27,10 @@ const formatTime = (milliseconds: number): string => {
 };
 
 /** View for the stopwatch tool; it runs app-wide (ToolTimersContext), so it survives this view. */
-export const ZenStopwatch: React.FC<ZenStopwatchProps> = ({ onRunningStateChange }) => {
+export const ZenStopwatch: React.FC<ZenStopwatchProps> = ({
+  onRunningStateChange,
+  timeFormat = '12h',
+}) => {
   const { isRunning, elapsedMs: time, laps, actions } = useStopwatchTool();
 
   useEffect(() => {
@@ -149,6 +155,10 @@ export const ZenStopwatch: React.FC<ZenStopwatchProps> = ({ onRunningStateChange
           )}
         </Box>
       )}
+
+      <Box sx={{ mt: 1.5, visibility: isRunning ? 'hidden' : 'visible' }} aria-hidden={isRunning}>
+        <ToolHistory tool="stopwatch" timeFormat={timeFormat} />
+      </Box>
     </Box>
   );
 };

@@ -115,6 +115,17 @@ const challenge = z.object({
   longestStreak: count,
 });
 
+const tool = z.enum(['timer', 'stopwatch']);
+const toolRun = z.object({
+  id,
+  tool,
+  startedAt: timestamp,
+  endedAt: timestamp,
+  plannedMs: amount.nullable(),
+  elapsedMs: amount,
+  laps: count,
+});
+
 /**
  * Key-value documents are stored as opaque JSON and never reach SQL, so only
  * their outer shape is checked; the renderer owns (and migrates) their fields.
@@ -200,6 +211,9 @@ export const ipcArgSchemas: ArgSchemas = {
   'db:challenges:getById': one(id),
   'db:challenges:save': one(challenge),
   'db:challenges:delete': one(id),
+
+  'db:toolRuns:save': one(toolRun),
+  'db:toolRuns:list': one(tool),
 
   'db:kv:get': one(z.enum(['app_state', 'lifetime_stats'])),
   'db:kv:set': z.union([

@@ -18,6 +18,7 @@ import * as planRepo from '../electron/main/database/repositories/planRepo';
 import * as dailyHistoryRepo from '../electron/main/database/repositories/dailyHistoryRepo';
 import * as challengeRepo from '../electron/main/database/repositories/challengeRepo';
 import * as kvRepo from '../electron/main/database/repositories/kvRepo';
+import * as toolRunRepo from '../electron/main/database/repositories/toolRunRepo';
 import { refileByLocalDate } from '../electron/main/database/migrations/002_local_day_keys';
 import { summarizeDay } from '../src/features/stats/stats';
 import { useTimezone } from '../src/__tests__/timezone';
@@ -72,6 +73,14 @@ const FIXTURES: Record<number, (db: Database.Database) => void> = {
   // v2 changed what the day keys mean (local dates, not UTC), not the columns.
   // At midday UTC the two agree, so v1's rows are also valid v2 rows.
   2: (db) => FIXTURES[1](db),
+  // v3 added tool_runs
+  3: (db) => {
+    FIXTURES[1](db);
+    db.prepare(
+      `INSERT INTO tool_runs (id, tool, started_at, ended_at, planned_ms, elapsed_ms, laps)
+       VALUES ('timer-1', 'timer', ?, ?, 600000, 600000, 0)`,
+    ).run(T, T + 600_000);
+  },
 };
 
 /** After upgrading, every fixture row reads back through the current repositories. */
@@ -135,6 +144,7 @@ describe('schema migrations', () => {
       expect(result.to).toBe(LATEST_VERSION);
       expect(schemaVersion(db)).toBe(LATEST_VERSION);
       expectFixtureData(db);
+      expect(toolRunRepo.list(db, 'timer')).toHaveLength(from >= 3 ? 1 : 0);
       db.close();
     });
   }

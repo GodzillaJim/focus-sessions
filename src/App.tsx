@@ -395,7 +395,11 @@ const App: React.FC = () => {
                       showEndTime={settings.showSessionEndTime}
                       onRunningStateChange={setCountdownRunning}
                     />,
-                    <ZenStopwatch key="stopwatch" onRunningStateChange={setStopwatchRunning} />,
+                    <ZenStopwatch
+                      key="stopwatch"
+                      timeFormat={settings.timeFormat}
+                      onRunningStateChange={setStopwatchRunning}
+                    />,
                   ].map((view, tool) => (
                     <Box
                       key={tool}
