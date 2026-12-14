@@ -3,6 +3,35 @@
 All notable changes to Focus Sessions. A release's section is written by hand, or by
 `npm run release` from the Conventional Commits since the one before (see docs/releasing.md).
 
+## [0.4.0](https://github.com/GodzillaJim/focus-sessions/compare/v0.3.1...v0.4.0) (2026-12-14)
+
+Missed the end of a timer? The app now remembers when it was.
+
+### New
+
+- **History for the Timer and Stopwatch.** Each now shows its last run: when it started, when it
+  ended and how long it ran. _Earlier timers_ and _Earlier runs_ list the last 90 days, with the
+  stopwatch's laps. Runs are in your exports and backups too
+- The notification for a finished timer says what time it ended
+- **A demo.** Start the app with `--demo` to look around with twelve weeks of made-up sessions. It
+  never opens your own data
+- **Uninstalling asks about your data.** Keep it for next time, or delete it. It's kept unless you
+  say otherwise
+
+### Fixed
+
+- History's _finished as planned_ no longer goes past 100% when you finish your breaks
+- A scrollbar no longer flashes while a layout appears
+
+### Changed
+
+- The project moved to [GodzillaJim/focus-sessions](https://github.com/GodzillaJim/focus-sessions).
+  Copies that still use the old address keep getting updates
+
+### Known limits
+
+- A timer or stopwatch that's still running when you quit the app isn't saved in its history
+
 ## [0.3.1](https://github.com/GodzillaJim/focus-sessions/compare/v0.3.0...v0.3.1) (2026-12-12)
 
 ### New
