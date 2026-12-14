@@ -12,7 +12,7 @@ import {
   type AppState,
   type LifetimeStats,
 } from '../../src/features/timer/types';
-import { TIMER_COMMANDS } from '../../src/features/timer/commands';
+import { NOTIFICATION_PICTURES, TIMER_COMMANDS } from '../../src/features/timer/commands';
 import type { InvokeArgs, InvokeChannel } from '../ipc/contract';
 
 const MAX_TEXT = 10_000;
@@ -185,6 +185,7 @@ export const ipcArgSchemas: ArgSchemas = {
       title: z.string().max(200),
       body: z.string().max(1000),
       actions: z.array(notificationAction).max(3).optional(),
+      picture: z.enum(NOTIFICATION_PICTURES).optional(),
       sticky: z.boolean().optional(),
     }),
   ),

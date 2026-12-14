@@ -73,6 +73,7 @@ class NotificationService {
           body: notification.body,
           // Buttons that send timer commands back, and whether it waits for an answer
           actions: notification.actions,
+          picture: this.settings?.showClimb ? notification.picture : undefined,
           sticky: notification.sticky,
         });
         return;

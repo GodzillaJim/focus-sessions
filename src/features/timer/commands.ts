@@ -30,6 +30,10 @@ export interface NotificationAction {
   label: string;
 }
 
+/** The climber on a notification: walking up, at camp, or at the summit with the flag. */
+export const NOTIFICATION_PICTURES = ['climbing', 'resting', 'summit'] as const;
+export type NotificationPicture = (typeof NOTIFICATION_PICTURES)[number];
+
 /** What the main process needs to draw the timer outside the window. */
 export interface TimerStatus {
   phase: 'idle' | 'running' | 'paused' | 'complete';

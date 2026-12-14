@@ -200,7 +200,7 @@ describe('runFocusEffect', () => {
     runFocusEffect({ type: 'recalculateStats' });
     runFocusEffect({
       type: 'notify',
-      notification: { type: 'session_start', title: 'T', body: 'B' },
+      notification: { type: 'session_start', picture: 'climbing', title: 'T', body: 'B' },
     });
 
     expect(mocks.focusStorage.saveSessionPlan).toHaveBeenCalledWith(plan);

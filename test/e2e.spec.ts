@@ -490,7 +490,11 @@ if (process.platform === 'linux') {
         muted: BrowserWindow.getAllWindows()[0].webContents.isAudioMuted(),
       }));
       expect(quiet.muted).toBe(true);
-      expect(quiet.notifications?.at(-1)).toEqual({
+      const { icon, ...shown } = quiet.notifications!.at(-1) as { icon: string };
+      // At camp, in the theme's colours; Windows shows no picture at all if the file is missing
+      expect(path.basename(icon)).toMatch(/^resting-(light|dark)\.png$/);
+      expect(fs.existsSync(icon)).toBe(true);
+      expect(shown).toEqual({
         title: 'Session paused',
         body: "Your computer went to sleep, so the session paused. Resume when you're back.",
         actions: [{ command: 'resume', label: 'Resume' }],

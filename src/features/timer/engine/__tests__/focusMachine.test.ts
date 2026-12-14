@@ -700,6 +700,44 @@ describe('notification buttons', () => {
     expect(commands(note)).toEqual(['resume', 'skip', 'extend']);
   });
 
+  it('shows the climber walking for focus, at camp for breaks and waits, at the summit when done', () => {
+    const pictures = (events: FocusEvent[], wait = false) =>
+      of(run(events, initialFocusState, wait).effects, 'notify').map(
+        ({ notification: n }) => `${n.title}: ${n.picture}`,
+      );
+    expect(pictures([start(4), ...ticks(T0, T0 + 4 * MIN)])).toEqual([
+      'Focus started: climbing',
+      'Time for a break: resting',
+      'Back to focus: climbing',
+      'Session done: summit',
+    ]);
+    const breakDone = T0 + 13 * MIN;
+    expect(
+      pictures(
+        [
+          start(4),
+          ...ticks(T0, T0 + MIN),
+          { type: 'RESUME', now: T0 + 11 * MIN },
+          ...ticks(T0 + 11 * MIN, breakDone),
+        ],
+        true,
+      ),
+    ).toEqual([
+      'Focus started: climbing',
+      'Time for a break: resting',
+      // The block hasn't started: still at camp
+      'Break’s over: resting',
+    ]);
+    expect(pictures([start(4), { type: 'SUSPEND', at: T0 + 1000 }]).at(-1)).toBe(
+      'Session paused: resting',
+    );
+    const breakAlone: FocusEvent = { type: 'START_BREAK', now: T0, settings };
+    expect(pictures([breakAlone, ...ticks(T0, T0 + 2 * MIN)])).toEqual([
+      'Break started: resting',
+      'Break’s over: resting',
+    ]);
+  });
+
   it('has none when the session is done', () => {
     expect(lastNote([start(1), ...ticks(T0, T0 + MIN)]).actions).toBeUndefined();
   });

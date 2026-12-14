@@ -29,6 +29,7 @@
     "build": "tsc && vite build && electron-builder --win",
     "dist": "tsc && vite build && electron-builder --win --publish=never",
     "screenshots": "node scripts/screenshots.mjs",
+    "notification-art": "node scripts/notificationArt.mjs",
     "demo": "vite build && electron . --demo",
     "preview": "vite preview",
     "test": "npm run test:unit && npm run test:e2e",

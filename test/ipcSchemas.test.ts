@@ -87,6 +87,9 @@ describe('IPC argument schemas', () => {
     const skip = { command: 'skip', label: 'Skip the break' };
     expect(valid('session-notification', [note])).toBe(true);
     expect(valid('session-notification', [{ ...note, actions: [skip], sticky: true }])).toBe(true);
+    // Its picture is one of the app's own, never a path
+    expect(valid('session-notification', [{ ...note, picture: 'resting' }])).toBe(true);
+    expect(valid('session-notification', [{ ...note, picture: '../../evil' }])).toBe(false);
     // A button can only send one of the timer's own commands
     expect(
       valid('session-notification', [{ ...note, actions: [{ command: 'rm -rf', label: 'x' }] }]),

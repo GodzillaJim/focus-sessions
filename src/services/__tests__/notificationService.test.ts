@@ -39,6 +39,29 @@ describe('notificationService', () => {
     vi.unstubAllGlobals();
   });
 
+  it('shows the climber only while sessions are shown as a climb', async () => {
+    const sessionNotification = vi.fn((_: { picture?: string }) => Promise.resolve());
+    window.electronAPI = { sessionNotification } as unknown as NonNullable<Window['electronAPI']>;
+    vi.stubGlobal('Notification', function Notification() {});
+    const note = {
+      type: 'session_start' as const,
+      title: 'Focus started',
+      body: '25 minutes. Settle in.',
+      picture: 'climbing' as const,
+      timestamp: new Date(),
+    };
+    notificationService.setSettings({ ...settings, showClimb: true });
+    await notificationService.showNotification(note);
+    notificationService.setSettings({ ...settings, showClimb: false });
+    await notificationService.showNotification(note);
+
+    expect(sessionNotification.mock.calls.map(([sent]) => sent.picture)).toEqual([
+      'climbing',
+      undefined,
+    ]);
+    vi.unstubAllGlobals();
+  });
+
   it('shows nothing in Windows when system notifications are off', async () => {
     const sessionNotification = vi.fn(() => Promise.resolve());
     window.electronAPI = { sessionNotification } as unknown as NonNullable<Window['electronAPI']>;
