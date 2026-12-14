@@ -85,7 +85,7 @@ stay open.
 
 ```powershell
 npm run demo                                                        # from source
-& "$env:LOCALAPPDATA\Programs\Focus Sessions\Focus Sessions.exe" --demo   # installed, after 0.3.1
+& "$env:LOCALAPPDATA\Programs\Focus Sessions\Focus Sessions.exe" --demo   # installed, 0.4.0 or later
 ```
 
 Versions up to 0.3.1 don't know `--demo` and open your own data. A demo has no updates, global
