@@ -3,6 +3,15 @@
 All notable changes to Focus Sessions. A release's section is written by hand, or by
 `npm run release` from the Conventional Commits since the one before (see docs/releasing.md).
 
+## [0.4.1](https://github.com/GodzillaJim/focus-sessions/compare/v0.4.0...v0.4.1) (2026-12-14)
+
+### New
+
+- **The climber on notifications.** Notifications about a session now show where the climber is:
+  walking up while you focus, resting by the tent on a break, at the summit when the session is done.
+  The pictures follow the app's light or dark theme. To go back to the hourglass, turn off _Show the
+  session as a climb_ in Settings
+
 ## [0.4.0](https://github.com/GodzillaJim/focus-sessions/compare/v0.3.1...v0.4.0) (2026-12-14)
 
 Missed the end of a timer? The app now remembers when it was.
