@@ -63,9 +63,9 @@ export default defineConfig({
       thresholds: {
         autoUpdate: true,
         lines: 80.22,
-        statements: 79.41,
-        branches: 74.35,
-        functions: 78.97,
+        statements: 79.42,
+        branches: 74.41,
+        functions: 79,
       },
     },
   },

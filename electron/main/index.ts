@@ -47,6 +47,7 @@ import {
   type Glyph,
 } from './sessionControls';
 import { glyphBitmap } from './glyphs';
+import { notificationIcon } from './notificationPicture';
 import { chromeColors, savedThemeSource, titleBarOverlay } from './windowChrome';
 import {
   createUpdateController,
@@ -640,15 +641,16 @@ if (isTestRun) {
   (globalThis as { __focusNotifications?: unknown[] }).__focusNotifications = testNotifications;
 }
 
-handle('session-notification', ({ title, body, actions = [], sticky = false }) => {
+handle('session-notification', ({ title, body, actions = [], picture, sticky = false }) => {
+  const icon = getIconPath(notificationIcon(picture, nativeTheme.shouldUseDarkColors));
   if (isTestRun) {
-    testNotifications.push({ title, body, actions, sticky });
+    testNotifications.push({ title, body, actions, sticky, icon });
     return;
   }
   const notification = new Notification({
     title,
     body,
-    icon: getIconPath('hour_glass.png'),
+    icon,
     urgency: 'critical',
     // The app plays its own sound for each moment (or none, if sounds are off)
     silent: true,

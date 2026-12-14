@@ -29,6 +29,10 @@
     {
       "from": "build/hour_glass.png",
       "to": "icons/hour_glass.png"
+    },
+    {
+      "from": "build/notifications",
+      "to": "icons/notifications"
     }
   ],
   "win": {

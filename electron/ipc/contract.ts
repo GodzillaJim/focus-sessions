@@ -18,6 +18,7 @@ import type {
 } from '../../src/features/timer/types';
 import type {
   NotificationAction,
+  NotificationPicture,
   TimerCommand,
   TimerStatus,
 } from '../../src/features/timer/commands';
@@ -57,6 +58,8 @@ export interface SessionNotificationPayload {
   body: string;
   /** Buttons; a click sends their command back as a `timer-command` event. */
   actions?: NotificationAction[];
+  /** The climber beside the text; the hourglass when absent. */
+  picture?: NotificationPicture;
   /** Stays on screen until dismissed. */
   sticky?: boolean;
 }

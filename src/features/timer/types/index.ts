@@ -1,7 +1,7 @@
 // Core Domain Types for Focus Sessions App
 // Relative, not `@/`: the main process imports this module too.
 import { addDays } from '../../../lib/dates';
-import type { NotificationAction } from '../commands';
+import type { NotificationAction, NotificationPicture } from '../commands';
 import type { SoundCue, SoundSet } from '../../../services/sounds';
 
 export enum SessionType {
@@ -144,6 +144,8 @@ export interface SessionNotification {
   cue?: SoundCue;
   /** Buttons on the Windows notification. */
   actions?: NotificationAction[];
+  /** What the climber is doing; the hourglass when absent, or when the climb is off in Settings. */
+  picture?: NotificationPicture;
   /** Stays on screen until dismissed: the timer is waiting for the user. */
   sticky?: boolean;
   timestamp: Date;

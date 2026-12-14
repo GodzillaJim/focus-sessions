@@ -32,6 +32,12 @@ try {
   for (const exe of [unpacked, portable]) {
     check(fs.existsSync(exe), `${path.relative(root, exe)} is missing. Build it: npm run dist.`);
   }
+  // Windows shows a notification without its picture, and no error, if the file isn't there
+  const pictures = path.join('icons', 'notifications', 'climbing-light.png');
+  check(
+    fs.existsSync(path.join(path.dirname(unpacked), 'resources', pictures)),
+    `The build has no ${pictures}.`,
+  );
   console.log(`Trying the packaged ${version}`);
 
   console.log('  The installed build runs a session and saves it');

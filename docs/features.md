@@ -20,6 +20,8 @@ Everything Focus Sessions does. The [README](../README.md) has the short version
 - The jump list (right-click the taskbar button) has _Start focus_ and _Start a break_
 - Notification buttons: _Skip the break_, _Start break_ or _Start focus_ when a block waits for you,
   and _5 more minutes_ of focus or rest
+- Notifications show what the climber is doing: walking up for focus, resting at camp for a break or
+  while a block waits for you, and at the summit when the session is done
 
 ## Crash recovery
 
