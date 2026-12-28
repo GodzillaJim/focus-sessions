@@ -11,8 +11,8 @@
 // CHANGELOG.md), build the NSIS installer and portable .exe, check the files,
 // try the packaged app (scripts/smoke.mjs), push the commit and tag, then
 // publish a GitHub Release with the installers and latest.yml (which installed
-// copies read to update). If anything fails before the push, the version commit
-// and tag are undone.
+// copies read to update), and update the landing page's download buttons. If
+// anything fails before the push, the version commit and tag are undone.
 //
 // GitHub access comes from the GitHub CLI's own sign-in (`gh auth login`) or
 // a GH_TOKEN in the environment; the script never stores or prints a token.
@@ -188,6 +188,14 @@ try {
   console.log(
     `\n✔ Released ${version}: ${capture('gh', ['release', 'view', `v${version}`, '--json', 'url', '-q', '.url'])}`,
   );
+
+  // The release stands even if this fails
+  step('Updating the landing page');
+  try {
+    run('node', [path.join(root, 'scripts', 'deploySite.mjs')]);
+  } catch {
+    console.error('  The page still offers the version before. Run `npm run site:deploy`.');
+  }
 } catch (error) {
   if (tagged) {
     console.error(

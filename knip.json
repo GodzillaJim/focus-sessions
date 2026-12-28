@@ -1,7 +1,12 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "entry": ["electron/main/index.ts", "electron/preload/index.ts"],
-  "project": ["src/**/*.{ts,tsx}", "electron/**/*.ts", "test/**/*.ts"],
+  "entry": [
+    "electron/main/index.ts",
+    "electron/preload/index.ts",
+    "site/main.ts",
+    "site/vite.config.ts"
+  ],
+  "project": ["src/**/*.{ts,tsx}", "electron/**/*.ts", "test/**/*.ts", "site/**/*.ts"],
   "vitest": {
     "config": ["vitest.config.ts"],
     "entry": [

@@ -40,7 +40,8 @@ npm run format:check # Prettier; `npm run format` fixes
 npm run knip        # no unused files, dependencies or exports
 npm test            # test:unit, then test:e2e
   npm run test:unit #   unit tests (jsdom) with coverage, a few seconds, no build needed
-  npm run test:e2e  #   builds in test mode, then drives the real Electron app with Playwright
+  npm run test:e2e  #   builds in test mode, then drives the real Electron app with Playwright,
+                    #   and the landing page in Edge
 npx vite build      # production build
 ```
 
@@ -82,6 +83,8 @@ formatting and lint issues are caught before they reach a commit. Bypass in an e
 | `npm run demo`             | Build the app and open it on [sample data](../README.md#try-it-with-sample-data)                   |
 | `npm run screenshots`      | Retake the README's screenshots in `docs/images/` from demo mode                                   |
 | `npm run notification-art` | Redraw the notifications' pictures in `build/notifications/` after changing the climber or colours |
+| `npm run site`             | Open the landing page (`site/`) in development                                                     |
+| `npm run site:deploy`      | Put the landing page live on GitHub Pages, from a clean `main` ([docs](releasing.md))              |
 | `npm run preview`          | Preview the renderer build in a browser                                                            |
 | `npm run release:version`  | Bump version, update CHANGELOG.md and tag from Conventional Commits                                |
 | `npm run release`          | Cut a release: checks, version bump, build, tag and GitHub Release ([docs](releasing.md))          |
