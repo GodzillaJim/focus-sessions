@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Focus Sessions: a free focus timer for Windows</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A free focus timer for Windows. Say how long you have; it plans the focus and the breaks, and tells you when to switch."
+    />
+    <link rel="icon" href="./assets/favicon-CdgGj9hb.ico" />
+    <noscript
+      ><style>.live,#handle{display:none!important}</style></noscript
+    >
+    <script type="module" crossorigin src="./assets/index-0mR1fTUA.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-X4tPoi1L.css">
+  </head>
+  <body>
+    <header class="hero" id="top">
+      <svg id="scene" role="img" aria-label="The session as a mountain climb"></svg>
+      <div id="handle" aria-hidden="true"></div>
+      <nav class="wrap" aria-label="Site">
+        <a class="name" href="#top">Focus Sessions</a>
+        <a href="https://github.com/GodzillaJim/focus-sessions/releases">What’s new</a>
+        <a href="https://github.com/GodzillaJim/focus-sessions">Source</a>
+      </nav>
+
+      <div class="ask wrap">
+        <h1>How long have you got?</h1>
+        <fieldset class="live">
+          <legend class="unseen">Length of the session</legend>
+          <div id="lengths"></div>
+        </fieldset>
+        <p id="plan" aria-live="polite"></p>
+        <p class="what">
+          Focus Sessions is a free timer for Windows. Give it a stretch of time and it splits it
+          into focus and breaks, then tells you when to switch.
+        </p>
+        <a
+          class="button"
+          href="https://github.com/GodzillaJim/focus-sessions/releases/download/v0.4.1/FocusSessions-Setup-0.4.1.exe"
+          >Download for Windows</a
+        >
+      </div>
+
+      <div class="scrub live">
+        <div class="wrap">
+          <p><b id="where" aria-hidden="true"></b><span>Drag the climber</span></p>
+          <div class="track">
+            <div id="bar" aria-hidden="true"></div>
+            <input id="time" type="range" min="0" step="any" aria-label="Time into the session" />
+          </div>
+          <p class="ends"><span id="from"></span><span id="to"></span></p>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="app">
+        <div class="wrap">
+          <figure>
+            <div class="shot">
+              <img
+                src="./assets/dashboard-dark-CmsQIGcG.png"
+                width="2558"
+                height="1600"
+                alt="Focus Sessions running: 13 minutes 41 seconds left in a ring, a pause button, the climber partway up a mountain at night, and today’s focus in a column on the right"
+              />
+            </div>
+            <figcaption>
+              <h2>The same climb, in the app</h2>
+              <p>
+                This is the Dashboard layout, in dark. Zen has only the timer, and Command Center
+                adds the whole plan. The data is made up.
+              </p>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="quiet live">
+        <div class="wrap">
+          <div class="words">
+            <h2 id="count"></h2>
+            <p>
+              This is everything it says during the session you picked<span class="scale"
+                >, drawn to scale</span
+              >. The empty stretches are where you work.
+            </p>
+            <p>
+              You can skip a break or take five more minutes from the notification itself, so the
+              app can stay in the tray.
+            </p>
+          </div>
+          <ol id="notices"></ol>
+        </div>
+      </section>
+
+      <section class="after">
+        <div class="wrap">
+          <div class="words">
+            <h2>Then it tells you how the day went</h2>
+            <p>
+              History opens with a sentence like this one. Under it are your last twelve weeks,
+              today hour by hour, and your last thirty days.
+            </p>
+            <p>
+              It stays on your computer. There is no account, and the app only goes online to look
+              for updates.
+            </p>
+          </div>
+          <figure>
+            <div class="shot">
+              <img
+                src="./assets/history-light-CufJzV5K.png"
+                width="2558"
+                height="1600"
+                alt="History: a sentence about today, a twelve-week map of focus, today’s timeline and the last 30 days"
+              />
+            </div>
+            <figcaption>Made-up data, from the app’s demo.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="trouble">
+        <div class="wrap">
+          <h2>When the day goes sideways</h2>
+          <dl>
+            <div>
+              <dt>The laptop goes to sleep</dt>
+              <dd>The session pauses with it. Time asleep never counts as focus.</dd>
+            </div>
+            <div>
+              <dt>The computer crashes</dt>
+              <dd>
+                Your place is saved every five seconds. Open the app and it offers to carry on.
+              </dd>
+            </div>
+            <div>
+              <dt>The break lands mid-sentence</dt>
+              <dd>Press <i>Focus 5 more minutes</i> on the notification and finish the thought.</dd>
+            </div>
+            <div>
+              <dt>You have to stop early</dt>
+              <dd>It goes into your history as a shorter session, at the length it really was.</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="night" id="download">
+        <svg id="camp" role="img" aria-label="The climber resting beside a tent at night"></svg>
+        <div class="wrap">
+          <div class="get">
+            <h2>Get Focus Sessions</h2>
+            <a
+              class="button"
+              href="https://github.com/GodzillaJim/focus-sessions/releases/download/v0.4.1/FocusSessions-Setup-0.4.1.exe"
+              >Download for Windows</a
+            >
+            <p>
+              Version 0.4.1, about 120 MB, for Windows 10 and 11. It’s free,
+              <a href="https://github.com/GodzillaJim/focus-sessions">the source is public</a>, and
+              it keeps itself up to date.
+            </p>
+          </div>
+          <div class="warn">
+            <h3>Windows will warn you the first time</h3>
+            <p>
+              The app isn’t signed, because a certificate costs money and this is a free project.
+              When you see “Windows protected your PC”, choose <i>More info</i>, then
+              <i>Run anyway</i>.
+            </p>
+            <p>
+              Some Windows 11 PCs have Smart App Control, which blocks unsigned apps completely.
+              Focus Sessions may not run there, and it isn’t worth turning that protection off for.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <span>Focus Sessions, MIT licence</span>
+        <a href="https://github.com/GodzillaJim/focus-sessions/blob/main/docs/features.md"
+          >All features</a
+        >
+        <a href="https://github.com/GodzillaJim/focus-sessions/releases">Releases</a>
+        <a href="https://github.com/GodzillaJim/focus-sessions/issues">Report a problem</a>
+      </div>
+    </footer>
+  </body>
+</html>
