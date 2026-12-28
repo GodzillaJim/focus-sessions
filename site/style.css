@@ -1,0 +1,608 @@
+/* One evening, top to bottom: sunset behind the mountain, dusk in its ground, night at the camp.
+   The scene's own colours are in scene.ts. */
+:root {
+  --plum: #2a161e; /* the ground, and the ink on light fields */
+  --apricot: #f3b683;
+  --sand: #fbe6cb;
+  --clay: #b8462a;
+  --focus: #e0764a;
+  --sage: #8fb596; /* breaks */
+  --night: #100c12;
+  --dim: #d9b9a3;
+  --gutter: max(clamp(18px, 4.5vw, 72px), (100vw - 1280px) / 2);
+  --ease: cubic-bezier(0.25, 1, 0.5, 1);
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--plum);
+  font:
+    400 18px/1.5 'National Park Variable',
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ol,
+figure,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+h1,
+h2 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.9rem, min(7.4vw, 13.5vh), 6.6rem);
+}
+h2 {
+  font-size: clamp(2.1rem, 4.4vw, 3.9rem);
+}
+p {
+  max-width: 34em;
+  text-wrap: pretty;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+i {
+  font-style: normal;
+  font-weight: 650;
+}
+:focus-visible {
+  outline: 3px solid var(--ring, currentColor);
+  outline-offset: 3px;
+}
+.ask {
+  --ring: var(--plum);
+}
+.night {
+  --ring: var(--sand);
+}
+.wrap {
+  width: 100%;
+  padding-inline: var(--gutter);
+}
+.unseen {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.button {
+  display: inline-block;
+  padding: 0.72em 1.3em 0.78em;
+  border-radius: 8px;
+  background: var(--plum);
+  color: var(--sand);
+  font-weight: 650;
+  font-size: 1.15rem;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background 150ms var(--ease);
+}
+.button:hover {
+  background: #4b2a34;
+}
+
+/* ---- The question ---- */
+.hero {
+  --scrub: 122px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: max(100svh, 600px);
+  overflow: hidden;
+  background: linear-gradient(#f8d4a6 8%, #ee9a66 90%);
+  isolation: isolate;
+}
+#scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: calc(100% - var(--scrub));
+}
+nav {
+  display: flex;
+  gap: 1.6em;
+  padding-block: clamp(6px, 2.2vh, 20px);
+  font-size: 1rem;
+}
+nav a {
+  padding-block: 10px;
+  text-decoration: none;
+}
+nav a:hover {
+  text-decoration: underline;
+}
+nav .name {
+  margin-right: auto;
+  font-weight: 700;
+}
+.ask {
+  flex: 1;
+  padding-top: clamp(4px, 3.4vh, 52px);
+  padding-bottom: 24px;
+}
+#lengths {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: clamp(18px, 3vh, 30px);
+}
+#lengths label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 4px 18px 6px;
+  border: 2px solid var(--plum);
+  border-radius: 8px;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background 150ms var(--ease),
+    color 150ms var(--ease);
+}
+#lengths label:hover {
+  background: rgb(42 22 30 / 0.12);
+}
+#lengths label:has(:checked) {
+  background: var(--plum);
+  color: var(--sand);
+}
+#lengths label:has(:focus-visible) {
+  outline: 3px solid var(--plum);
+  outline-offset: 3px;
+}
+#lengths input {
+  position: absolute;
+  opacity: 0;
+}
+#plan {
+  margin-top: 16px;
+  max-width: 24em;
+  font-size: clamp(1.2rem, 1.9vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.what {
+  max-width: 27em;
+  margin: 14px 0 20px;
+}
+
+/* ---- The session as a line of time ---- */
+.scrub {
+  flex: none;
+  height: var(--scrub);
+  padding-top: 10px;
+  background: var(--plum);
+  color: var(--sand);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.scrub p {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: none;
+}
+#where {
+  white-space: nowrap;
+  font-weight: 650;
+}
+.scrub p span {
+  white-space: nowrap;
+  color: var(--dim);
+}
+.track {
+  position: relative;
+  height: 44px;
+}
+#bar {
+  position: absolute;
+  inset: 16px 0;
+  display: flex;
+  gap: 3px;
+}
+#bar i {
+  border-radius: 3px;
+  background: var(--focus);
+}
+#bar i.rest {
+  margin-block: 3px;
+  background: var(--sage);
+}
+#time {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: none;
+  color: var(--sand);
+  appearance: none;
+  cursor: grab;
+}
+#time:active {
+  cursor: grabbing;
+}
+#time::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 34px;
+  border: 3px solid var(--plum);
+  border-radius: 7px;
+  background: var(--sand);
+}
+#time::-moz-range-thumb {
+  width: 8px;
+  height: 28px;
+  border: 3px solid var(--plum);
+  border-radius: 7px;
+  background: var(--sand);
+}
+#time:focus-visible {
+  outline-offset: -2px;
+}
+
+/* The climber itself can be dragged; the slider is the same thing for keyboards */
+#handle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 64px;
+  height: 64px;
+  margin: -52px 0 0 -32px;
+  cursor: grab;
+  touch-action: none;
+}
+#handle:active {
+  cursor: grabbing;
+}
+
+/* ---- The app itself ---- */
+.app {
+  padding-top: clamp(40px, 6vw, 88px);
+  background: var(--plum);
+  color: var(--sand);
+}
+.app figure {
+  display: grid;
+  gap: clamp(24px, 3vw, 40px);
+}
+.app .shot {
+  border: 1px solid #5a3a45;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.app figcaption {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px clamp(32px, 5vw, 90px);
+  align-items: end;
+  margin: 0;
+  font-size: inherit;
+}
+
+/* ---- Everything it says ---- */
+.quiet {
+  padding-block: clamp(72px, 10vw, 150px);
+  background: var(--plum);
+  color: var(--sand);
+}
+.quiet .wrap,
+.after .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  gap: clamp(32px, 5vw, 90px);
+}
+.quiet .words {
+  position: sticky;
+  top: 48px;
+  align-self: start;
+}
+.words p {
+  margin-top: 20px;
+}
+#notices {
+  /* --min, a minute's height, is set for each session */
+  position: relative;
+  height: calc(var(--total) * var(--min) + 72px);
+  margin-top: 24px;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+#notices .line {
+  position: absolute;
+  left: calc(50% - 4px);
+  width: 8px;
+  border-radius: 4px;
+  background: var(--focus);
+}
+#notices .line.rest {
+  margin-inline: 2px;
+  width: 4px;
+  background: var(--sage);
+}
+#notices .note {
+  position: absolute;
+  top: calc(var(--at) * var(--min));
+  width: calc(50% - 26px);
+  height: 72px;
+}
+#notices .left {
+  left: 0;
+}
+#notices .right {
+  right: 0;
+}
+.toast {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  height: 72px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: #f7f1ea;
+  color: #231a1c;
+  /* Windows draws these, in its own letters */
+  font:
+    14px/1.35 'Segoe UI Variable Text',
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+}
+.toast img {
+  flex: none;
+  width: 48px;
+}
+.toast b {
+  display: block;
+  font-weight: 600;
+}
+.note time {
+  position: absolute;
+  bottom: calc(100% + 3px);
+  font-size: 0.95rem;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.left time {
+  right: 0;
+}
+.right time {
+  left: 0;
+}
+
+/* ---- Afterwards ---- */
+.after {
+  background: var(--apricot);
+  overflow: hidden;
+}
+.after .words {
+  padding-block: clamp(72px, 10vw, 140px);
+}
+.after figure {
+  display: flex;
+  flex-direction: column-reverse;
+  align-self: end;
+  /* Runs off the right edge of the window */
+  margin-right: calc(-1 * var(--gutter));
+  padding-top: clamp(48px, 7vw, 100px);
+}
+.after .shot {
+  height: clamp(340px, 46vw, 640px);
+  border-radius: 10px 0 0 0;
+  overflow: hidden;
+}
+.after .shot img {
+  width: 134%;
+  max-width: none;
+  margin: -4% 0 0 -8%;
+}
+figcaption {
+  margin-bottom: 10px;
+  font-size: 0.95rem;
+}
+
+/* ---- When it goes wrong ---- */
+.trouble {
+  padding-block: clamp(72px, 10vw, 140px);
+  background: var(--clay);
+  color: #fff3e4;
+}
+dl {
+  margin-top: clamp(32px, 5vw, 64px);
+}
+dl div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px clamp(24px, 5vw, 80px);
+  padding-block: 22px;
+  border-top: 2px solid rgb(255 243 228 / 0.35);
+}
+dt {
+  font-size: clamp(1.35rem, 2.3vw, 2rem);
+  font-weight: 650;
+  line-height: 1.2;
+}
+dd {
+  max-width: 31em;
+  padding-top: 0.25em;
+  text-wrap: balance;
+}
+
+/* ---- Night ---- */
+.night {
+  background: linear-gradient(#17121d, #3a2a3c 420px);
+  color: #f0e4d8;
+}
+#camp {
+  display: block;
+  width: 100%;
+  height: clamp(260px, 34vw, 480px);
+}
+.night .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 90px);
+  padding-block: clamp(40px, 5vw, 72px) clamp(64px, 8vw, 120px);
+  background: var(--night);
+}
+.night .button {
+  margin-block: 26px 18px;
+  background: var(--apricot);
+  color: var(--plum);
+}
+.night .button:hover {
+  background: var(--sand);
+}
+.night h3 {
+  margin-top: 6px;
+  font-size: 1.35rem;
+  font-weight: 650;
+}
+.night h3 ~ p {
+  margin-top: 10px;
+  color: #d2c3b8;
+}
+footer {
+  padding-block: 0 30px;
+  background: var(--night);
+  color: #b5a59c;
+  font-size: 1rem;
+}
+footer .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+}
+footer span {
+  margin-right: auto;
+}
+footer span,
+footer a {
+  padding-block: 10px;
+}
+
+@media (max-width: 860px) {
+  .quiet .wrap,
+  .after .wrap,
+  .night .wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .quiet .words {
+    position: static;
+  }
+  .after .words {
+    padding-bottom: 0;
+  }
+  .after figure {
+    padding-top: 0;
+  }
+}
+@media (max-width: 370px) {
+  #where + span {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  body {
+    font-size: 17px;
+  }
+  .hero {
+    min-height: 900px;
+  }
+  .scale {
+    display: none;
+  }
+  .app figcaption {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* The timer, without the column beside it */
+  .app .shot img {
+    width: 138%;
+    max-width: none;
+    margin-left: -7%;
+  }
+  .after .shot img {
+    width: 210%;
+    margin-left: -14%;
+  }
+  #lengths label {
+    padding-inline: 13px;
+  }
+  dl div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* One column, with the gaps kept smaller */
+  #notices {
+    height: auto;
+  }
+  #notices {
+    margin-top: 0;
+  }
+  #notices .line {
+    display: none;
+  }
+  #notices .note {
+    position: static;
+    width: auto;
+    height: auto;
+    margin-top: var(--gap);
+  }
+  .note time {
+    position: static;
+    display: block;
+    margin-bottom: 4px;
+  }
+}
+/* Windows contrast themes drop backgrounds: keep the bars and the chosen length */
+@media (forced-colors: active) {
+  #bar i,
+  #notices .line,
+  #lengths label:has(:checked),
+  #time {
+    forced-color-adjust: none;
+  }
+  .button,
+  .toast {
+    border: 1px solid;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    transition: none !important;
+  }
+}

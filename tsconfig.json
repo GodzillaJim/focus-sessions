@@ -20,6 +20,6 @@
       "@/*": ["src/*"]
     }
   },
-  "include": ["src", "electron"],
+  "include": ["src", "electron", "site/main.ts", "site/scene.ts"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

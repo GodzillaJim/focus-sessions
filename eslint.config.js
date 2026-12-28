@@ -21,6 +21,9 @@ export default tseslint.config(
     },
   },
 
+  // The landing page
+  { files: ['site/*.ts'], languageOptions: { globals: globals.browser } },
+
   // Main process, preload, tests and tooling
   {
     files: [

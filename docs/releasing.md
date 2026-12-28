@@ -45,6 +45,9 @@ npm run release
 6. **Pushes** the version commit to `main` and the tag together (`git push --atomic`).
 7. **Publishes a GitHub Release** for the tag with the four files, titled
    _Focus Sessions x.y.z_. Its notes are the version's section of `CHANGELOG.md`.
+8. **Updates the [landing page](https://godzillajim.github.io/focus-sessions/)**, so its download
+   buttons offer the new version (`npm run site:deploy`, [below](#the-landing-page)). The release
+   stands even if this fails.
 
 If step 3, 4 or 5 fails, the version commit and tag are undone, so you can fix the problem and run
 it again. Once step 6 has pushed, nothing is undone. If publishing then fails, the script prints
@@ -117,6 +120,17 @@ Do this once with the first two releases, and again after changing anything in `
    the new version, and History still has the session from step 1.
 5. `%APPDATA%\focus-sessions\logs\main.log` has the updater's lines (scopes `updates` and `updater`)
    if anything went wrong.
+
+## The landing page
+
+`site/` is the public page. It runs the app's own timer engine and climb, so a change to either
+shows there too. `npm run site` opens it in development, and `test/site.spec.ts` checks it as part of
+`npm run check`.
+
+`npm run site:deploy` builds it from a clean checkout of `origin/main` and pushes the result to the
+`gh-pages` branch, which GitHub Pages serves. It refuses if the installer the buttons lead to isn't
+published. Add `-- --dry-run` to build without publishing. To undo a deploy, revert its commit on
+`gh-pages`.
 
 ## Not signed
 

@@ -2,6 +2,7 @@
 
 **A calm focus timer for Windows.** Say how long you want to work. Focus Sessions plans the focus and
 breaks, keeps time from the tray while you work, and shows you afterwards when you focus best.
+**[See it on its website](https://godzillajim.github.io/focus-sessions/).**
 
 [![Latest release](https://img.shields.io/github/v/release/GodzillaJim/focus-sessions?label=release&color=b5532f)](https://github.com/GodzillaJim/focus-sessions/releases/latest)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-6b635a)
