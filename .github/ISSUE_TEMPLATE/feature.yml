@@ -1,0 +1,21 @@
+name: Suggest something
+description: An idea for the app, or something that could work better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The situation you were in, and what got in the way
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What do you do now instead?

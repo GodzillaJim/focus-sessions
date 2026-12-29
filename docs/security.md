@@ -1,5 +1,7 @@
 # Security review
 
+To report a vulnerability, see [SECURITY.md](../SECURITY.md).
+
 **Scope:** the Electron main process, preload bridge, renderer and packaging configuration.
 **Reviewed:** 2026-11-28, Electron 45, against the [Electron security checklist](https://www.electronjs.org/docs/latest/tutorial/security).
 **Result:** all 20 checklist items pass. The remaining risks are low and accepted; they are listed at the end.
@@ -57,19 +59,19 @@ SQLite (userData/focus-sessions.db)
 
 ## Code review findings
 
-| Finding                                                                                                                       | Severity | Status                                                                 |
-| ----------------------------------------------------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------- |
-| `storage-read/write/delete` IPC accepted any absolute path from the renderer: arbitrary file read, write and delete           | High     | Fixed in #91 (channels removed)                                        |
-| Template exposed a generic `window.ipcRenderer` (any channel, any listener)                                                   | High     | Fixed in #93                                                           |
-| `plans:updateSegment` built SQL column names from renderer-supplied object keys                                               | High     | Fixed in #94 (channel removed)                                         |
-| Renderer payloads were written to SQLite unvalidated (`any`)                                                                  | Medium   | Fixed in #94 (zod schema per channel, unknown keys stripped)           |
-| `app://` handler could serve files outside the renderer folder                                                                | Medium   | Fixed in #86 / #80                                                     |
-| No CSP; `webSecurity: false`                                                                                                  | Medium   | Fixed in #86 and #92                                                   |
-| IPC sender not validated                                                                                                      | Medium   | Fixed in this review                                                   |
-| Fuses left at Electron defaults (`RunAsNode` on, `--inspect` allowed)                                                         | Medium   | Fixed in this review                                                   |
-| Auto-updater template: unvalidated IPC handlers, `verifyUpdateCodeSignature: false`, no feed configured                       | Medium   | Removed in this review; #67 reintroduces updates with signature checks |
-| All SQL statements use bound parameters (the one interpolated column name in `feedbackRepo.countBy` comes from a fixed union) | n/a      | Verified                                                               |
-| Toast XML for notifications escapes title and body                                                                            | n/a      | Verified                                                               |
+| Finding                                                                                                                       | Severity | Status                                                                                     |
+| ----------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------ |
+| `storage-read/write/delete` IPC accepted any absolute path from the renderer: arbitrary file read, write and delete           | High     | Fixed in #91 (channels removed)                                                            |
+| Template exposed a generic `window.ipcRenderer` (any channel, any listener)                                                   | High     | Fixed in #93                                                                               |
+| `plans:updateSegment` built SQL column names from renderer-supplied object keys                                               | High     | Fixed in #94 (channel removed)                                                             |
+| Renderer payloads were written to SQLite unvalidated (`any`)                                                                  | Medium   | Fixed in #94 (zod schema per channel, unknown keys stripped)                               |
+| `app://` handler could serve files outside the renderer folder                                                                | Medium   | Fixed in #86 / #80                                                                         |
+| No CSP; `webSecurity: false`                                                                                                  | Medium   | Fixed in #86 and #92                                                                       |
+| IPC sender not validated                                                                                                      | Medium   | Fixed in this review                                                                       |
+| Fuses left at Electron defaults (`RunAsNode` on, `--inspect` allowed)                                                         | Medium   | Fixed in this review                                                                       |
+| Auto-updater template: unvalidated IPC handlers, `verifyUpdateCodeSignature: false`, no feed configured                       | Medium   | Removed in this review; updates came back in #67, checked by checksum (see Accepted risks) |
+| All SQL statements use bound parameters (the one interpolated column name in `feedbackRepo.countBy` comes from a fixed union) | n/a      | Verified                                                                                   |
+| Toast XML for notifications escapes title and body                                                                            | n/a      | Verified                                                                                   |
 
 ## Accepted risks
 
