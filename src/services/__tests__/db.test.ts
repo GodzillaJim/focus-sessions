@@ -60,30 +60,27 @@ const history = (date: string): DailyHistory => ({
 });
 
 describe('in-memory FocusDb', () => {
-  it('finds sessions by (UTC) start date and lists history newest first', async () => {
+  it('finds the sessions that started on a day, oldest first', async () => {
     const db = createMemoryDb();
     await db.sessions.save(session('b', '2026-03-02T09:00:00Z'));
     await db.sessions.save(session('a', '2026-03-02T08:00:00Z'));
     await db.sessions.save(session('c', '2026-03-03T08:00:00Z'));
 
     expect((await db.sessions.getByDate('2026-03-02')).map((s) => s.id)).toEqual(['a', 'b']);
-    expect((await db.sessions.getHistory()).map((s) => s.id)).toEqual(['c', 'b', 'a']);
-    expect((await db.sessions.getHistory(1)).map((s) => s.id)).toEqual(['c']);
-
-    await db.sessions.delete('c');
-    expect(await db.sessions.getByDate('2026-03-03')).toEqual([]);
+    expect((await db.sessions.getByDate('2026-03-03')).map((s) => s.id)).toEqual(['c']);
+    expect(await db.sessions.getByDate('2026-03-04')).toEqual([]);
   });
 
   it('returns copies, like values that crossed IPC', async () => {
     const db = createMemoryDb();
     await db.sessions.save(session('a', '2026-03-02T08:00:00Z'));
-    const [stored] = await db.sessions.getHistory();
+    const [stored] = await db.sessions.getByDate('2026-03-02');
     stored.actualDuration = 999;
-    expect((await db.sessions.getHistory())[0].actualDuration).toBe(60);
-    expect((await db.sessions.getHistory())[0].startTime).toBeInstanceOf(Date);
+    expect((await db.sessions.getByDate('2026-03-02'))[0].actualDuration).toBe(60);
+    expect((await db.sessions.getByDate('2026-03-02'))[0].startTime).toBeInstanceOf(Date);
   });
 
-  it('queries plans by local date range and merges updates', async () => {
+  it('queries plans by local date range, and replaces one saved again', async () => {
     const db = createMemoryDb();
     const day = new Date('2026-03-02T12:00:00').getTime();
     await db.plans.save(plan('late', day + 1000));
@@ -93,18 +90,16 @@ describe('in-memory FocusDb', () => {
     expect((await db.plans.getByDate('2026-03-02')).map((p) => p.id)).toEqual(['early', 'late']);
     expect(await db.plans.getByDateRange('2026-03-02', '2026-03-03')).toHaveLength(3);
 
-    const updated = await db.plans.update('early', { status: 'completed' });
-    expect(updated).toMatchObject({ id: 'early', status: 'completed' });
-    expect((await db.plans.get('early'))?.status).toBe('completed');
-    expect(await db.plans.update('missing', { status: 'completed' })).toBeNull();
-    expect(await db.plans.get('missing')).toBeNull();
+    await db.plans.save({ ...plan('early', day), status: 'completed' });
+    const [early, ...rest] = await db.plans.getByDate('2026-03-02');
+    expect(early).toMatchObject({ id: 'early', status: 'completed' });
+    expect(rest).toHaveLength(1);
   });
 
-  it('stores history without embedded sessions, and clears a day with its sessions', async () => {
+  it('stores history without embedded sessions', async () => {
     const db = createMemoryDb();
     await db.history.save(history('2026-03-01'));
     await db.history.save(history('2026-03-02'));
-    await db.sessions.save(session('s', '2026-03-02T08:00:00Z'));
 
     expect((await db.history.getByDate('2026-03-02'))?.sessions).toEqual([]);
     expect(await db.history.getAllDates()).toEqual(['2026-03-02', '2026-03-01']);
@@ -112,14 +107,6 @@ describe('in-memory FocusDb', () => {
       '2026-03-01',
       '2026-03-02',
     ]);
-
-    await db.history.clearToday('2026-03-02');
-    expect(await db.history.getByDate('2026-03-02')).toBeNull();
-    expect(await db.sessions.getByDate('2026-03-02')).toEqual([]);
-    expect(await db.history.getByDate('2026-03-01')).not.toBeNull();
-
-    await db.history.resetAll();
-    expect(await db.history.getAllDates()).toEqual([]);
   });
 
   it('keeps challenges newest first', async () => {

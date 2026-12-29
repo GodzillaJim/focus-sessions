@@ -25,8 +25,6 @@ import type {
 
 export type LogLevel = 'error' | 'warn' | 'info' | 'debug';
 
-export type PlanUpdate = Partial<Omit<SessionPlan, 'id'>>;
-
 export interface PlanSnapshot {
   plan: SessionPlan;
   lastUpdated: number;
@@ -118,23 +116,17 @@ export interface InvokeChannels {
   // Sessions
   'db:sessions:save': { args: [session: SessionRecord]; result: void };
   'db:sessions:getByDate': { args: [date: string]; result: SessionRecord[] };
-  'db:sessions:getHistory': { args: [limit?: number]; result: SessionRecord[] };
-  'db:sessions:delete': { args: [id: string]; result: void };
 
   // Session plans
   'db:plans:save': { args: [plan: SessionPlan]; result: void };
-  'db:plans:get': { args: [id: string]; result: SessionPlan | null };
   'db:plans:getByDate': { args: [date: string]; result: SessionPlan[] };
   'db:plans:getByDateRange': { args: [start: string, end: string]; result: SessionPlan[] };
-  'db:plans:update': { args: [id: string, updates: PlanUpdate]; result: SessionPlan | null };
 
   // Daily history
   'db:history:save': { args: [history: DailyHistory]; result: void };
   'db:history:getByDate': { args: [date: string]; result: DailyHistory | null };
   'db:history:getByRange': { args: [start: string, end: string]; result: DailyHistory[] };
   'db:history:getAllDates': { args: []; result: string[] };
-  'db:history:clearToday': { args: [date: string]; result: void };
-  'db:history:resetAll': { args: []; result: void };
 
   // Challenges
   'db:challenges:getAll': { args: []; result: Challenge[] };
@@ -217,23 +209,17 @@ export interface ElectronAPI {
     sessions: {
       save: Invoker<'db:sessions:save'>;
       getByDate: Invoker<'db:sessions:getByDate'>;
-      getHistory: Invoker<'db:sessions:getHistory'>;
-      delete: Invoker<'db:sessions:delete'>;
     };
     plans: {
       save: Invoker<'db:plans:save'>;
-      get: Invoker<'db:plans:get'>;
       getByDate: Invoker<'db:plans:getByDate'>;
       getByDateRange: Invoker<'db:plans:getByDateRange'>;
-      update: Invoker<'db:plans:update'>;
     };
     history: {
       save: Invoker<'db:history:save'>;
       getByDate: Invoker<'db:history:getByDate'>;
       getByRange: Invoker<'db:history:getByRange'>;
       getAllDates: Invoker<'db:history:getAllDates'>;
-      clearToday: Invoker<'db:history:clearToday'>;
-      resetAll: Invoker<'db:history:resetAll'>;
     };
     challenges: {
       getAll: Invoker<'db:challenges:getAll'>;

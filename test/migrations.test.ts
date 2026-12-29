@@ -22,6 +22,7 @@ import * as toolRunRepo from '../electron/main/database/repositories/toolRunRepo
 import { refileByLocalDate } from '../electron/main/database/migrations/002_local_day_keys';
 import { summarizeDay } from '../src/features/stats/stats';
 import { useTimezone } from '../src/__tests__/timezone';
+import { storedPlan } from './stored';
 
 const DAY = '2026-03-10';
 // Midday UTC: the same calendar date in every timezone from UTC-11 to UTC+11
@@ -88,7 +89,7 @@ function expectFixtureData(db: Database.Database) {
   expect(sessionRepo.getByDate(db, DAY)).toEqual([
     expect.objectContaining({ id: 's1', type: 'focus', completionStatus: 'completed' }),
   ]);
-  expect(planRepo.get(db, 'p1')).toMatchObject({
+  expect(storedPlan(db, 'p1')).toMatchObject({
     status: 'completed',
     segments: [expect.objectContaining({ id: 'seg1', status: 'completed', actualDuration: 1500 })],
   });

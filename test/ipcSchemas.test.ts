@@ -52,14 +52,12 @@ describe('IPC argument schemas', () => {
   it('accept well-formed calls', () => {
     expect(valid('db:sessions:save', [session])).toBe(true);
     expect(valid('db:plans:save', [plan])).toBe(true);
-    expect(valid('db:sessions:getHistory', [])).toBe(true);
     const run = { id: 'timer-1', tool: 'timer', startedAt: 1, endedAt: 2, elapsedMs: 1, laps: 0 };
     expect(valid('db:toolRuns:save', [{ ...run, plannedMs: 600_000 }])).toBe(true);
     expect(valid('db:toolRuns:save', [{ ...run, plannedMs: null }])).toBe(true);
     expect(valid('db:toolRuns:save', [{ ...run, plannedMs: null, tool: 'kettle' }])).toBe(false);
     expect(valid('db:toolRuns:list', ['stopwatch'])).toBe(true);
     expect(valid('db:toolRuns:list', ['kettle'])).toBe(false);
-    expect(valid('db:sessions:getHistory', [50])).toBe(true);
     expect(valid('app:reportProblem', [])).toBe(true);
     expect(valid('db:kv:set', ['app_state', { version: '1.0.0' }])).toBe(true);
     expect(valid('app:takeLaunchCommand', [])).toBe(true);
@@ -113,12 +111,11 @@ describe('IPC argument schemas', () => {
     expect(valid('db:sessions:getByDate', ['28/11/2026'])).toBe(false);
     // The renderer cannot pick the URL that Report a problem opens
     expect(valid('app:reportProblem', ['https://example.com/'])).toBe(false);
-    expect(valid('db:sessions:getHistory', [-1])).toBe(false);
   });
 
   it('reject missing and extra arguments', () => {
-    expect(valid('db:sessions:delete', [])).toBe(false);
-    expect(valid('db:sessions:delete', ['a', 'b'])).toBe(false);
+    expect(valid('db:challenges:delete', [])).toBe(false);
+    expect(valid('db:challenges:delete', ['a', 'b'])).toBe(false);
     expect(valid('app:takeLaunchCommand', ['unexpected'])).toBe(false);
   });
 
@@ -130,11 +127,10 @@ describe('IPC argument schemas', () => {
   });
 
   it('strips unknown fields, so they never reach the repositories', () => {
-    const [, updates] = ipcArgSchemas['db:plans:update'].parse([
-      'p1',
-      { status: 'completed', 'status = 1; DROP TABLE sessions; --': 'x' },
+    const [parsed] = ipcArgSchemas['db:plans:save'].parse([
+      { ...plan, 'status = 1; DROP TABLE sessions; --': 'x' },
     ]);
-    expect(updates).toEqual({ status: 'completed' });
+    expect(parsed).toEqual(plan);
   });
 
   it('bounds collection sizes', () => {
@@ -145,7 +141,9 @@ describe('IPC argument schemas', () => {
 
 describe('parseIpcArgs', () => {
   it('returns parsed arguments on success', () => {
-    expect(parseIpcArgs('db:sessions:delete', ipcArgSchemas['db:sessions:delete'], ['x'])).toEqual({
+    expect(
+      parseIpcArgs('db:challenges:delete', ipcArgSchemas['db:challenges:delete'], ['x']),
+    ).toEqual({
       ok: true,
       args: ['x'],
     });

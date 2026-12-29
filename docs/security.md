@@ -90,7 +90,7 @@ SQLite (userData/focus-sessions.db)
 - New IPC goes into `electron/ipc/contract.ts`, gets a schema in `electron/main/ipcSchemas.ts`, and is registered with `handle()`. The types make a missing schema a compile error.
 - The e2e suite asserts the security-relevant state on every `npm run check`:
   - window preferences
-  - the exact bridge surface
+  - the exact bridge surface, down to each database call
   - CSP enforcement
   - sender rejection
   - argument rejection

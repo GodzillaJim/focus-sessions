@@ -78,25 +78,3 @@ export function getByDate(db: Database.Database, date: string): SessionRecord[] 
     .all(date) as SessionRow[];
   return rows.map(fromDbSession);
 }
-
-/** Most recent sessions first; all retained sessions when `limit` is omitted. */
-export function getHistory(db: Database.Database, limit?: number): SessionRecord[] {
-  const rows = (
-    limit === undefined
-      ? db.prepare('SELECT * FROM sessions ORDER BY start_time DESC').all()
-      : db.prepare('SELECT * FROM sessions ORDER BY start_time DESC LIMIT ?').all(limit)
-  ) as SessionRow[];
-  return rows.map(fromDbSession);
-}
-
-export function deleteById(db: Database.Database, id: string): void {
-  db.prepare('DELETE FROM sessions WHERE id = ?').run(id);
-}
-
-export function deleteByDate(db: Database.Database, date: string): void {
-  db.prepare('DELETE FROM sessions WHERE created_date = ?').run(date);
-}
-
-export function deleteAll(db: Database.Database): void {
-  db.prepare('DELETE FROM sessions').run();
-}

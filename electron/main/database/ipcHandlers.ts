@@ -13,33 +13,17 @@ export function registerDatabaseHandlers(db: Database.Database): void {
   // Sessions
   handle('db:sessions:save', (session) => sessionRepo.insert(db, session));
   handle('db:sessions:getByDate', (date) => sessionRepo.getByDate(db, date));
-  handle('db:sessions:getHistory', (limit) => sessionRepo.getHistory(db, limit));
-  handle('db:sessions:delete', (id) => sessionRepo.deleteById(db, id));
 
   // Session plans
   handle('db:plans:save', (plan) => planRepo.saveWithSegments(db, plan));
-  handle('db:plans:get', (id) => planRepo.get(db, id));
   handle('db:plans:getByDate', (date) => planRepo.getByDate(db, date));
   handle('db:plans:getByDateRange', (start, end) => planRepo.getByDateRange(db, start, end));
-  handle('db:plans:update', (id, updates) => planRepo.update(db, id, updates));
 
   // Daily history
   handle('db:history:save', (history) => dailyHistoryRepo.save(db, history));
   handle('db:history:getByDate', (date) => dailyHistoryRepo.getByDate(db, date));
   handle('db:history:getByRange', (start, end) => dailyHistoryRepo.getByRange(db, start, end));
   handle('db:history:getAllDates', () => dailyHistoryRepo.getAllDates(db));
-  handle('db:history:clearToday', (date) =>
-    db.transaction(() => {
-      dailyHistoryRepo.deleteByDate(db, date);
-      sessionRepo.deleteByDate(db, date);
-    })(),
-  );
-  handle('db:history:resetAll', () =>
-    db.transaction(() => {
-      sessionRepo.deleteAll(db);
-      dailyHistoryRepo.deleteAll(db);
-    })(),
-  );
 
   // Challenges
   handle('db:challenges:getAll', () => challengeRepo.getAll(db));

@@ -19,6 +19,7 @@ import { ipcArgSchemas } from '../electron/main/ipcSchemas';
 import { challengeProgress, summarizeDay } from '../src/features/stats/stats';
 import { addDays, localDate } from '../src/lib/dates';
 import { ChallengeDayStatus, ChallengeStatus, CompletionStatus } from '../src/features/timer/types';
+import { storedSessions } from './stored';
 
 describe('demo mode', () => {
   it('is asked for with --demo', () => {
@@ -85,7 +86,7 @@ describe('the sample data', () => {
     ['late at night', '2026-12-10T23:50:00'],
   ])('is all in the past when opened %s, with nothing left running', (_when, time) => {
     const { now, today } = openAt(time);
-    for (const session of sessionRepo.getHistory(db)) {
+    for (const session of storedSessions(db)) {
       expect(session.endTime!.getTime()).toBeLessThanOrEqual(now);
       expect(session.endTime!.getTime()).toBeGreaterThan(session.startTime.getTime());
     }
@@ -97,7 +98,7 @@ describe('the sample data', () => {
 
   it('never overlaps two sessions', () => {
     openAt(afternoon);
-    const sessions = sessionRepo.getHistory(db).reverse();
+    const sessions = storedSessions(db).reverse();
     sessions.slice(1).forEach((session, i) => {
       expect(session.startTime.getTime()).toBeGreaterThanOrEqual(sessions[i].endTime!.getTime());
     });
@@ -105,7 +106,7 @@ describe('the sample data', () => {
 
   it('has some sessions stopped early and some breaks skipped, as real days do', () => {
     openAt(afternoon);
-    const statuses = new Set(sessionRepo.getHistory(db).map((s) => s.completionStatus));
+    const statuses = new Set(storedSessions(db).map((s) => s.completionStatus));
     expect(statuses).toEqual(new Set(Object.values(CompletionStatus)));
   });
 
@@ -174,7 +175,7 @@ describe('the sample data', () => {
 
   it('is the same for the same moment', () => {
     openAt(afternoon);
-    const dump = () => [sessionRepo.getHistory(db), challengeRepo.getAll(db)];
+    const dump = () => [storedSessions(db), challengeRepo.getAll(db)];
     const first = dump();
     db.close();
     db = new Database(':memory:');

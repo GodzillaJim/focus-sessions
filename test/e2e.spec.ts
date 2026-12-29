@@ -16,6 +16,21 @@ const timerStatus = (page: Page, text: string) =>
 const root = path.join(__dirname, '..');
 const screenshotDir = path.join(root, 'test', 'screenshots');
 let electronApp: ElectronApplication;
+
+/** The ids of every session the app has kept, day by day (it keeps 90 days). */
+const storedSessionIds = (page: Page): Promise<string[]> =>
+  page.evaluate(async () => {
+    const { sessions } = (window as unknown as ProbeWindow).electronAPI.db;
+    const ids: string[] = [];
+    for (let daysAgo = 0; daysAgo <= 101; daysAgo++) {
+      const day = new Date();
+      day.setDate(day.getDate() - daysAgo);
+      const pad = (n: number) => String(n).padStart(2, '0');
+      const date = `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
+      ids.push(...(await sessions.getByDate(date)).map((s) => s.id));
+    }
+    return ids.sort();
+  });
 let page: Page;
 let userDataDir: string;
 
@@ -115,6 +130,9 @@ if (process.platform === 'linux') {
           require: typeof w.require,
           process: typeof w.process,
           api: Object.keys(w.electronAPI).sort(),
+          db: Object.entries(w.electronAPI.db)
+            .flatMap(([group, calls]) => Object.keys(calls).map((call) => `${group}.${call}`))
+            .sort(),
         };
       });
       expect(surface).toEqual({
@@ -135,6 +153,29 @@ if (process.platform === 'linux') {
           'takeLaunchCommand',
           'timerStatus',
           'updates',
+        ],
+        // Only what the app itself calls: every one more is something a compromised page could use
+        db: [
+          'challenges.delete',
+          'challenges.getAll',
+          'challenges.getById',
+          'challenges.save',
+          'history.getAllDates',
+          'history.getByDate',
+          'history.getByRange',
+          'history.save',
+          'kv.get',
+          'kv.set',
+          'plans.getByDate',
+          'plans.getByDateRange',
+          'plans.save',
+          'sessions.getByDate',
+          'sessions.save',
+          'snapshot.clear',
+          'snapshot.load',
+          'snapshot.save',
+          'toolRuns.list',
+          'toolRuns.save',
         ],
       });
     });
@@ -518,17 +559,28 @@ if (process.platform === 'linux') {
       }, exportFile);
       expect(stubbed).toBe(true);
 
-      const sessionIds = () =>
-        page.evaluate(async () =>
-          (await (window as unknown as ProbeWindow).electronAPI.db.sessions.getHistory())
-            .map((s) => s.id)
-            .sort(),
-        );
+      /** Adds a session that is in neither the export nor the backup. */
+      const addSession = () =>
+        page.evaluate(async () => {
+          const { sessions } = (window as unknown as ProbeWindow).electronAPI.db;
+          await sessions.save({
+            id: 'added-later',
+            type: 'focus',
+            sessionNumber: 1,
+            plannedDuration: 60,
+            actualDuration: 60,
+            startTime: new Date(),
+            endTime: new Date(),
+            pausedTime: 0,
+            completionStatus: 'completed',
+            remainingTime: 0,
+          } as Parameters<typeof sessions.save>[0]);
+        });
       const openDataTab = async () => {
         await page.keyboard.press('Control+s');
         await page.getByRole('tab', { name: /data/i }).click();
       };
-      const before = await sessionIds();
+      const before = await storedSessionIds(page);
       expect(before.length).toBeGreaterThan(0);
 
       // Export
@@ -545,24 +597,20 @@ if (process.platform === 'linux') {
       await page.getByText(/Manual backup/).waitFor({ timeout: 10000 });
 
       // Change the data, then import the export: the app reloads with the exported data
-      await page.evaluate(async (id) => {
-        await (window as unknown as ProbeWindow).electronAPI.db.sessions.delete(id);
-      }, before[0]);
-      expect(await sessionIds()).toHaveLength(before.length - 1);
+      await addSession();
+      expect(await storedSessionIds(page)).toHaveLength(before.length + 1);
       await page.getByRole('button', { name: 'Import data…' }).click();
       await timerStatus(page, 'Ready').waitFor({ timeout: 15000 });
-      expect(await sessionIds()).toEqual(before);
+      expect(await storedSessionIds(page)).toEqual(before);
 
       // Restore the manual backup (also the full data set) from the list
-      await page.evaluate(async (id) => {
-        await (window as unknown as ProbeWindow).electronAPI.db.sessions.delete(id);
-      }, before[0]);
+      await addSession();
       await openDataTab();
       await page.getByText(/Before an import/).waitFor({ timeout: 10000 });
       const manual = page.getByRole('listitem').filter({ hasText: 'Manual backup' });
       await manual.getByRole('button', { name: /Restore backup/ }).click();
       await timerStatus(page, 'Ready').waitFor({ timeout: 15000 });
-      expect(await sessionIds()).toEqual(before);
+      expect(await storedSessionIds(page)).toEqual(before);
     }, 60000);
     test('opens settings and history from the tray menu', async () => {
       const send = (channel: string) =>
@@ -629,7 +677,7 @@ if (process.platform === 'linux') {
       expect(log).toMatch(/Rejected IPC from untrusted sender:\s*data:text\/html/);
     });
     test('retains every session from the last 90 days and prunes older ones', async () => {
-      const result = await page.evaluate(async () => {
+      await page.evaluate(async () => {
         const sessions = (window as unknown as ProbeWindow).electronAPI.db.sessions;
         const DAY = 24 * 60 * 60 * 1000;
         const make = (id: string, start: number) => ({
@@ -649,14 +697,10 @@ if (process.platform === 'linux') {
         for (let i = 0; i < 1005; i++) {
           await sessions.save(make(`retention-recent-${i}`, Date.now() - i * 60_000));
         }
-        const all: { id: string }[] = await sessions.getHistory();
-        return {
-          recent: all.filter((s) => s.id.startsWith('retention-recent-')).length,
-          hasOld: all.some((s) => s.id === 'retention-old'),
-        };
       });
-      expect(result.recent).toBe(1005);
-      expect(result.hasOld).toBe(false);
+      const ids = await storedSessionIds(page);
+      expect(ids.filter((id) => id.startsWith('retention-recent-'))).toHaveLength(1005);
+      expect(ids).not.toContain('retention-old');
     }, 30000);
 
     // Runs last: it crashes and reloads the renderer

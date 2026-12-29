@@ -57,26 +57,11 @@ export function createMemoryDb(): FocusDb {
     sessions: {
       save: async (s) => void sessions.set(s.id, copy(s)),
       getByDate: async (date) => copy(sessionsOn(date)),
-      getHistory: async (limit) => {
-        const all = [...sessions.values()].sort(
-          (a, b) => new Date(b.startTime).getTime() - new Date(a.startTime).getTime(),
-        );
-        return copy(limit === undefined ? all : all.slice(0, limit));
-      },
-      delete: async (id) => void sessions.delete(id),
     },
     plans: {
       save: async (p) => void plans.set(p.id, copy(p)),
-      get: async (id) => copy(plans.get(id) ?? null),
       getByDate: async (date) => copy(plansBetween(date, date)),
       getByDateRange: async (start, end) => copy(plansBetween(start, end)),
-      update: async (id, updates) => {
-        const existing = plans.get(id);
-        if (!existing) return null;
-        const merged = { ...existing, ...copy(updates), id, lastUpdated: Date.now() };
-        plans.set(id, merged);
-        return copy(merged);
-      },
     },
     history: {
       save: async (h) => void histories.set(h.date, withoutSessions(copy(h))),
@@ -88,14 +73,6 @@ export function createMemoryDb(): FocusDb {
             .sort((a, b) => a.date.localeCompare(b.date)),
         ),
       getAllDates: async () => [...histories.keys()].sort((a, b) => b.localeCompare(a)),
-      clearToday: async (date) => {
-        histories.delete(date);
-        for (const s of sessionsOn(date)) sessions.delete(s.id);
-      },
-      resetAll: async () => {
-        sessions.clear();
-        histories.clear();
-      },
     },
     challenges: {
       getAll: async () =>
