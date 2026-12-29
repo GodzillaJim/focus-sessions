@@ -8,9 +8,19 @@ export function formatClock(totalSeconds: number): string {
   return hours > 0 ? `${hours}:${mmss}` : mmss;
 }
 
+const count = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`;
+
+/** "25 minutes", "4 hours", "1 hour 30 minutes"; never less than a minute. */
+export function lengthInWords(seconds: number): string {
+  const total = Math.max(1, Math.round(seconds / 60));
+  const hours = Math.floor(total / 60);
+  const minutes = total % 60;
+  return [hours && count(hours, 'hour'), minutes && count(minutes, 'minute')]
+    .filter(Boolean)
+    .join(' ');
+}
+
 /** "25 minutes of focus.", for the completion screen. */
 export function focusSummary(seconds: number): string {
-  const minutes = Math.round(seconds / 60);
-  if (minutes < 1) return 'Under a minute of focus.';
-  return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'} of focus.`;
+  return seconds < 30 ? 'Under a minute of focus.' : `${lengthInWords(seconds)} of focus.`;
 }

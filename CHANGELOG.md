@@ -3,6 +3,18 @@
 All notable changes to Focus Sessions. A release's section is written by hand, or by
 `npm run release` from the Conventional Commits since the one before (see docs/releasing.md).
 
+## [0.4.2](https://github.com/GodzillaJim/focus-sessions/compare/v0.4.1...v0.4.2) (2026-12-29)
+
+### Fixed
+
+- **Long sessions are told in hours.** Notifications and the end of a session say "4 hours" and
+  "3 hours 20 minutes of focus" instead of "240 minutes" and "200 minutes of focus"
+
+### Also new
+
+- Focus Sessions has [a website](https://godzillajim.github.io/focus-sessions/): say how long you
+  have, and it draws that session's climb
+
 ## [0.4.1](https://github.com/GodzillaJim/focus-sessions/compare/v0.4.0...v0.4.1) (2026-12-14)
 
 ### New

@@ -6,6 +6,10 @@ const src = fileURLToPath(new URL('./src', import.meta.url));
 
 export default defineConfig({
   test: {
+    // Windows runs programs without a window in front on the slow efficiency cores (often four).
+    // More test files at once than that take no less time there, but each test runs several times
+    // slower, and the longest pass their time limits
+    maxWorkers: 4,
     projects: [
       {
         resolve: { alias: { '@': src } },
@@ -64,8 +68,8 @@ export default defineConfig({
         autoUpdate: true,
         lines: 80.22,
         statements: 79.42,
-        branches: 74.41,
-        functions: 79,
+        branches: 74.43,
+        functions: 79.02,
       },
     },
   },
