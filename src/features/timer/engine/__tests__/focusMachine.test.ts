@@ -621,6 +621,13 @@ describe('START_BREAK', () => {
 
 describe('EXTEND', () => {
   const extend = (now: number): FocusEvent => ({ type: 'EXTEND', now });
+
+  it('does nothing from an old notification once no session is running', () => {
+    const over = run([start(1), ...ticks(T0, T0 + MIN)]).state;
+    expect(over.phase).toBe('complete');
+    for (const state of [initialFocusState, over])
+      expect(transition(state, extend(T0 + MIN), deps())).toEqual({ state, effects: [] });
+  });
   const firstBlockDone = [start(4), ...ticks(T0, T0 + MIN)]; // F1 B2 F1, now in the break
 
   it('adds 5 minutes of the segment that just ended, before the current one', () => {
@@ -740,5 +747,20 @@ describe('notification buttons', () => {
 
   it('has none when the session is done', () => {
     expect(lastNote([start(1), ...ticks(T0, T0 + MIN)]).actions).toBeUndefined();
+  });
+});
+
+describe('how long, in notifications', () => {
+  it.each([
+    [1, '1 minute. Settle in.'],
+    [45, '45 minutes. Settle in.'],
+    [60, '1 hour. Settle in.'],
+    [61, '1 hour 1 minute. Settle in.'],
+    [90, '1 hour 30 minutes. Settle in.'],
+    [240, '4 hours. Settle in.'],
+  ])('a session of %i minutes starts with "%s"', (total, body) => {
+    const { effects } = run([start(total)]);
+    const notice = effects.find((e) => e.type === 'notify');
+    expect(notice).toMatchObject({ notification: { title: 'Focus started', body } });
   });
 });

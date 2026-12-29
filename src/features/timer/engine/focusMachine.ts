@@ -43,7 +43,7 @@ import {
   type NewId,
   type PlanSettings,
 } from './plan';
-import { focusSummary } from './format';
+import { focusSummary, lengthInWords } from './format';
 import { EXTEND_MINUTES, type NotificationAction } from '../commands';
 
 export type FocusPhase = 'idle' | 'running' | 'paused' | 'complete';
@@ -253,11 +253,6 @@ function pauseAt(state: FocusState, at: number, effects: FocusEffect[] = []): Tr
 // and in the app, often while the user is in another window.
 // ---------------------------------------------------------------------------
 
-const minutes = (seconds: number) => {
-  const m = Math.max(1, Math.round(seconds / 60));
-  return `${m} ${m === 1 ? 'minute' : 'minutes'}`;
-};
-
 /** "25-minute", as an adjective. */
 const minuteLong = (seconds: number) => `${Math.max(1, Math.round(seconds / 60))}-minute`;
 
@@ -333,7 +328,7 @@ const segmentNotification = (segment: SessionPlanSegment, canSkip: boolean): Foc
         cue: 'break-end',
         picture: 'climbing',
         title: 'Back to focus',
-        body: `Next block: ${minutes(segment.plannedDuration)}.`,
+        body: `Next block: ${lengthInWords(segment.plannedDuration)}.`,
         actions: [moreRest],
       }
     : {
@@ -341,7 +336,7 @@ const segmentNotification = (segment: SessionPlanSegment, canSkip: boolean): Foc
         cue: 'focus-end',
         picture: 'resting',
         title: 'Time for a break',
-        body: `That block is done. Rest for ${minutes(segment.plannedDuration)}.`,
+        body: `That block is done. Rest for ${lengthInWords(segment.plannedDuration)}.`,
         actions: canSkip ? [skipBreak, moreFocus] : [moreFocus],
       };
 
@@ -554,7 +549,7 @@ export function transition(state: FocusState, event: FocusEvent, deps: FocusDeps
               cue: 'focus-start',
               picture: 'climbing',
               title: 'Focus started',
-              body: `${minutes(event.totalMinutes * 60)}. Settle in.`,
+              body: `${lengthInWords(event.totalMinutes * 60)}. Settle in.`,
             },
           },
         ],
@@ -582,7 +577,7 @@ export function transition(state: FocusState, event: FocusEvent, deps: FocusDeps
               cue: 'focus-end',
               picture: 'resting',
               title: 'Break started',
-              body: `${minutes(seconds)}. Step away from the screen.`,
+              body: `${lengthInWords(seconds)}. Step away from the screen.`,
             },
           },
         ],
@@ -610,7 +605,7 @@ export function transition(state: FocusState, event: FocusEvent, deps: FocusDeps
               cue: 'focus-start',
               picture: 'climbing',
               title: 'Session resumed',
-              body: `Picking up where you left off, with ${minutes(plan.totalPlannedDuration)} to go.`,
+              body: `Picking up where you left off, with ${lengthInWords(plan.totalPlannedDuration)} to go.`,
             },
           },
         ],

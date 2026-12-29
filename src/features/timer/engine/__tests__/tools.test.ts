@@ -215,6 +215,8 @@ describe('focusSummary', () => {
     [29, 'Under a minute of focus.'],
     [60, '1 minute of focus.'],
     [1500, '25 minutes of focus.'],
+    [3600, '1 hour of focus.'],
+    [12000, '3 hours 20 minutes of focus.'],
   ])('%i s → %s', (seconds, text) => {
     expect(focusSummary(seconds)).toBe(text);
   });
