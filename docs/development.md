@@ -1,6 +1,12 @@
 # Development
 
-How to build, check and change Focus Sessions.
+How to build, check and find your way around Focus Sessions. To propose a change, start with
+[CONTRIBUTING.md](../CONTRIBUTING.md).
+
+- [architecture.md](architecture.md): how the parts fit together
+- [data-model.md](data-model.md): what is stored, for how long, and how the schema changes
+- [ipc.md](ipc.md): the calls between the renderer and the main process
+- [testing.md](testing.md): what is tested and how
 
 ## Build from source
 
@@ -13,7 +19,14 @@ npm ci          # installs locked dependencies and rebuilds better-sqlite3 for E
 npm run dev     # starts Vite and launches the app with hot reload
 ```
 
+### Your data
+
 Your data lives in a `focus-sessions.db` SQLite file in the app's folder under `%APPDATA%`. Before a schema upgrade, the app saves a copy to `backups\` in the same folder (the last 10 are kept). Updates keep your data, and uninstalling asks whether to keep or delete it.
+
+A run from source uses this same folder, so it opens your real history, and it quits at once if your
+installed copy is running. Set `FOCUS_USER_DATA_DIR` to another folder to keep them apart
+([example](../CONTRIBUTING.md#set-up)), or use `npm run demo`.
+
 Logs from both processes go to `logs\main.log` in the same folder (rotated to `main.old.log`
 at 5 MB). App code logs through `createLogger(scope)` from `src/services/logger.ts` (renderer)
 or `electron/main/logger.ts` (main); `console.*` is a lint error.
@@ -39,7 +52,7 @@ npm run lint        # ESLint (typescript-eslint, react-hooks, jsx-a11y), zero wa
 npm run format:check # Prettier; `npm run format` fixes
 npm run knip        # no unused files, dependencies or exports
 npm test            # test:unit, then test:e2e
-  npm run test:unit #   unit tests (jsdom) with coverage, a few seconds, no build needed
+  npm run test:unit #   unit tests (jsdom) with coverage, about half a minute, no build needed
   npm run test:e2e  #   builds in test mode, then drives the real Electron app with Playwright,
                     #   and the landing page in Edge
 npx vite build      # production build
@@ -49,16 +62,11 @@ npx vite build      # production build
 `vitest.config.ts` ratchet: the run fails if coverage drops, and they're raised automatically when it
 improves — commit the bumped numbers with your change.
 
-The first unit run after installing or upgrading dependencies can fail with an "outdated
-optimized dependency" error while Vitest re-bundles React/MUI; just run it again.
-
 **Before a release**, also run `npm run perf`: it builds the production app and fails if startup
 JavaScript, cold start or idle memory exceed the budgets in [docs/performance.md](performance.md).
 
-The e2e suite launches the real Electron app against a throwaway profile in your temp directory; it
-never touches your own Focus Sessions data, and works while the app is open. Test runs take no focus,
-show no Windows notifications and play no sound (`NODE_ENV=test`), so they don't interrupt a session
-you have running. A full-screen game can still lose focus for a moment as their windows open.
+The tests don't touch your own copy of the app, which can stay open. [testing.md](testing.md) says what
+they cover, how to run one file, and what to do when one fails for no clear reason.
 
 A **pre-commit hook** (installed by `npm ci`) runs ESLint `--fix` and Prettier on staged files, so
 formatting and lint issues are caught before they reach a commit. Bypass in an emergency with
@@ -93,36 +101,24 @@ formatting and lint issues are caught before they reach a commit. Bypass in an e
 
 ```
 electron/
-  main/
-    index.ts          # app lifecycle, window, tray, global shortcuts
-    sessionControls.ts, glyphs.ts  # tray menu, taskbar progress and buttons, jump list
-    ipc.ts            # typed, schema-validated ipcMain.handle (ipcSchemas.ts: zod schemas)
-    security.ts, csp.ts, logger.ts
-    demoMode.ts       # --demo: sample data (database/demoData.ts) in a folder of its own
-    database/         # SQLite connection, migrations, repositories, IPC handlers, retention
-  ipc/contract.ts     # IPC contract: every channel's arguments and result, and window.electronAPI
-  preload/index.ts    # contextBridge API built from the contract (sandboxed)
+  main/               # window, tray, notifications, updates, security policy, logging
+    database/         # SQLite connection, migrations, repositories, export, import, backups
+  ipc/contract.ts     # every call between the processes, as types
+  preload/index.ts    # window.electronAPI, built from the contract
 src/
-  components/
-    timer/            # focus timer, countdown, stopwatch, recovery banner
-    layout/           # Dashboard and Command Center layouts, sidebar, stats panel
-    history/          # history view: timeline, heatmap, trends
-    challenges/       # challenges view, calendar, create dialog
-    settings/         # settings dialog
-  features/timer/     # timer engine (pure state machines in engine/), React hooks, domain types
-  features/stats/     # pure statistics: day summaries, streaks, lifetime stats
+  components/         # React views: timer, layout, history, challenges, settings
+  features/           # logic without a user interface
+    timer/            # the timer engine (engine/), its hooks and types
+    stats/            # day summaries, streaks, lifetime totals
+    climb/            # the mountain, the path up it and the sky
+    updates/          # where updating stands
+  services/           # data store (db.ts), domain services (domain/), notifications, sounds, logger
   theme/              # design tokens (tokens.ts) and the MUI theme generated from them
-  services/domain/    # domain services (settings, sessions, plans, history, stats, challenges)
-  services/           # data store (db.ts), notifications, sounds, crash-recovery snapshot
-  __tests__/          # unit tests (Vitest + Testing Library)
-test/                 # e2e tests (Playwright driving Electron) and main-process unit tests
+  __tests__/          # tests of whole views; the rest sit beside the code they test
+site/                 # the landing page
+scripts/              # releases, performance, screenshots, landing page deployment
+build/                # icons, notification pictures, installer script
+test/                 # end-to-end tests, and unit tests of the main process
 ```
 
-## Contributing
-
-1. Pick an issue from the [roadmap](../ROADMAP.md) (`priority:high` first within a milestone)
-2. Branch from `main`, make the change, and add or update tests
-3. Run `npm run check` — it must pass
-4. Use [Conventional Commits](https://www.conventionalcommits.org) (`feat: …`, `fix: …`) — the
-   `commit-msg` hook enforces it — and give the PR a conventional title (squash merges use it)
-5. Open a PR that says `Closes #N` and ticks the matching box in `ROADMAP.md`
+[architecture.md](architecture.md) explains how these work together.

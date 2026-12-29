@@ -76,7 +76,14 @@ flowchart LR
   about 150 KB and 0.8 s at the last baseline. ([Budgets](docs/performance.md))
 
 One command, `npm run check`, runs the types, lint, unused code, tests and build before every merge.
-The decisions behind all this, and what they cost, are in the [decision records](docs/adr/README.md).
+
+To go deeper:
+
+- [Architecture](docs/architecture.md): the parts, and what happens when a block ends
+- [Data model](docs/data-model.md): the tables, how long data is kept, and how the schema changes
+- [IPC](docs/ipc.md): every call between the renderer and the main process
+- [Testing](docs/testing.md): what is tested, how, and what isn't
+- [Decision records](docs/adr/README.md): the main choices, and what they cost
 
 ## Try it with sample data
 
@@ -101,8 +108,10 @@ npm ci
 npm run dev     # needs Windows 10 or later and Node.js 22
 ```
 
-[docs/development.md](docs/development.md) covers the checks, scripts, project structure and how to
-contribute. The [roadmap](ROADMAP.md) shows what is done and what is left before 1.0.
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to propose a change, and
+[docs/development.md](docs/development.md) covers the checks, scripts and project structure. The
+[roadmap](ROADMAP.md) shows what is done and what is left before 1.0. To report a security problem,
+see [SECURITY.md](SECURITY.md).
 
 ## Why Windows warns about it
 
