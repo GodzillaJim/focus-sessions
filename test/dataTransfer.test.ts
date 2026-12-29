@@ -25,6 +25,7 @@ import {
   SessionType,
   type SessionPlan,
 } from '../src/features/timer/types';
+import { storedSessions } from './stored';
 
 const T = Date.parse('2026-03-10T09:00:00Z');
 let dir: string;
@@ -172,10 +173,10 @@ describe('export and import', () => {
 
     const { backup } = importData(target, JSON.stringify(exportData(source, 't')), dirs, T);
 
-    expect(sessionRepo.getHistory(target).map((s) => s.id)).toEqual(['from-export']);
+    expect(storedSessions(target).map((s) => s.id)).toEqual(['from-export']);
     expect(snapshotRepo.load(target)).toBeNull(); // no recovery offer from the old data
     const old = new Database(backup, { readonly: true });
-    expect(sessionRepo.getHistory(old).map((s) => s.id)).toEqual(['already-here']);
+    expect(storedSessions(old).map((s) => s.id)).toEqual(['already-here']);
     old.close();
   });
 
@@ -220,7 +221,7 @@ describe('backups', () => {
     seed(db, 'before');
     const before = tablesOf(db);
     importData(db, JSON.stringify(exportData(freshDb('other.db'), 't')), dirs, T); // empties the data
-    expect(sessionRepo.getHistory(db)).toEqual([]);
+    expect(storedSessions(db)).toEqual([]);
 
     const [preImport] = listBackups(dirs.backups);
     expect(preImport.name).toMatch(/^focus-sessions\.pre-import\./);

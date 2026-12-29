@@ -91,23 +91,17 @@ const api: ElectronAPI = {
     sessions: {
       save: invoke('db:sessions:save'),
       getByDate: invoke('db:sessions:getByDate'),
-      getHistory: invoke('db:sessions:getHistory'),
-      delete: invoke('db:sessions:delete'),
     },
     plans: {
       save: invoke('db:plans:save'),
-      get: invoke('db:plans:get'),
       getByDate: invoke('db:plans:getByDate'),
       getByDateRange: invoke('db:plans:getByDateRange'),
-      update: invoke('db:plans:update'),
     },
     history: {
       save: invoke('db:history:save'),
       getByDate: invoke('db:history:getByDate'),
       getByRange: invoke('db:history:getByRange'),
       getAllDates: invoke('db:history:getAllDates'),
-      clearToday: invoke('db:history:clearToday'),
-      resetAll: invoke('db:history:resetAll'),
     },
     challenges: {
       getAll: invoke('db:challenges:getAll'),

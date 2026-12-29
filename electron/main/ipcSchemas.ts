@@ -53,7 +53,8 @@ const segment = z.object({
   elapsedAtLastUpdate: amount,
 });
 
-const planFields = {
+const sessionPlan = z.object({
+  id,
   createdAt: timestamp,
   status: z.enum(['active', 'completed', 'interrupted', 'abandoned']),
   segments: z.array(segment).max(500),
@@ -65,9 +66,7 @@ const planFields = {
   totalPlannedDuration: amount,
   totalElapsed: amount,
   lastUpdated: timestamp,
-};
-const sessionPlan = z.object({ id, ...planFields });
-const planUpdate = z.object(planFields).partial();
+});
 
 const dailyHistory = z.object({
   date: isoDate,
@@ -192,21 +191,15 @@ export const ipcArgSchemas: ArgSchemas = {
 
   'db:sessions:save': one(sessionRecord),
   'db:sessions:getByDate': one(isoDate),
-  'db:sessions:getHistory': z.tuple([z.number().int().positive().optional()]),
-  'db:sessions:delete': one(id),
 
   'db:plans:save': one(sessionPlan),
-  'db:plans:get': one(id),
   'db:plans:getByDate': one(isoDate),
   'db:plans:getByDateRange': z.tuple([isoDate, isoDate]),
-  'db:plans:update': z.tuple([id, planUpdate]),
 
   'db:history:save': one(dailyHistory),
   'db:history:getByDate': one(isoDate),
   'db:history:getByRange': z.tuple([isoDate, isoDate]),
   'db:history:getAllDates': none,
-  'db:history:clearToday': one(isoDate),
-  'db:history:resetAll': none,
 
   'db:challenges:getAll': none,
   'db:challenges:getById': one(id),

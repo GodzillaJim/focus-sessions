@@ -11,6 +11,7 @@ import * as kvRepo from '../electron/main/database/repositories/kvRepo';
 import * as snapshotRepo from '../electron/main/database/repositories/snapshotRepo';
 import * as toolRunRepo from '../electron/main/database/repositories/toolRunRepo';
 import { useTimezone } from '../src/__tests__/timezone';
+import { storedPlan, storedSessions } from './stored';
 import {
   ChallengeDayStatus,
   ChallengeStatus,
@@ -155,7 +156,7 @@ describe('sessionRepo', () => {
   it('round-trips a session with the domain enum values', () => {
     const s = session('s1', NOW - 3600_000);
     sessionRepo.insert(db, s);
-    const [stored] = sessionRepo.getHistory(db);
+    const [stored] = storedSessions(db);
     // Regression: these used to come back as 'FOCUS' / 'COMPLETED'
     expect(stored.type).toBe(SessionType.FOCUS);
     expect(stored.completionStatus).toBe(CompletionStatus.COMPLETED);
@@ -164,40 +165,25 @@ describe('sessionRepo', () => {
 
   it('keeps a session without an end time and replaces one saved again', () => {
     sessionRepo.insert(db, session('s1', NOW - 3600_000, { endTime: null }));
-    expect(sessionRepo.getHistory(db)[0].endTime).toBeNull();
+    expect(storedSessions(db)[0].endTime).toBeNull();
     sessionRepo.insert(db, session('s1', NOW - 3600_000, { actualDuration: 60 }));
-    expect(sessionRepo.getHistory(db)).toHaveLength(1);
-    expect(sessionRepo.getHistory(db)[0].actualDuration).toBe(60);
+    expect(storedSessions(db)).toHaveLength(1);
+    expect(storedSessions(db)[0].actualDuration).toBe(60);
   });
 
-  it('finds sessions by start date (oldest first) and history (newest first, with a limit)', () => {
+  it('finds the sessions that started on a day, oldest first', () => {
     sessionRepo.insert(db, session('late', NOW - 1000));
     sessionRepo.insert(db, session('early', NOW - 3600_000));
     sessionRepo.insert(db, session('yesterday', NOW - DAY));
 
     expect(sessionRepo.getByDate(db, TODAY).map((s) => s.id)).toEqual(['early', 'late']);
-    expect(sessionRepo.getHistory(db).map((s) => s.id)).toEqual(['late', 'early', 'yesterday']);
-    expect(sessionRepo.getHistory(db, 2).map((s) => s.id)).toEqual(['late', 'early']);
-  });
-
-  it('deletes by id, by date and all', () => {
-    sessionRepo.insert(db, session('a', NOW - 1000));
-    sessionRepo.insert(db, session('b', NOW - 2000));
-    sessionRepo.insert(db, session('old', NOW - DAY));
-
-    sessionRepo.deleteById(db, 'a');
-    expect(sessionRepo.getHistory(db).map((s) => s.id)).toEqual(['b', 'old']);
-    sessionRepo.deleteByDate(db, TODAY);
-    expect(sessionRepo.getHistory(db).map((s) => s.id)).toEqual(['old']);
-    sessionRepo.deleteAll(db);
-    expect(count('sessions')).toBe(0);
   });
 
   it(`prunes sessions older than ${RETENTION_DAYS} days on insert, keeping the boundary day`, () => {
     sessionRepo.insert(db, session('expired', NOW - (RETENTION_DAYS + 1) * DAY));
     sessionRepo.insert(db, session('boundary', NOW - RETENTION_DAYS * DAY));
     sessionRepo.insert(db, session('new', NOW));
-    expect(sessionRepo.getHistory(db).map((s) => s.id)).toEqual(['new', 'boundary']);
+    expect(storedSessions(db).map((s) => s.id)).toEqual(['new', 'boundary']);
   });
 });
 
@@ -229,17 +215,17 @@ describe('planRepo', () => {
   it('round-trips a plan, keeping zero durations, nulls and segment types', () => {
     const p = plan('p1', NOW);
     planRepo.saveWithSegments(db, p);
-    const stored = planRepo.get(db, 'p1');
+    const stored = storedPlan(db, 'p1');
     expect(stored).toEqual(p);
     expect(stored?.segments[0].actualDuration).toBe(0);
     expect(stored?.segments[1].actualDuration).toBeNull();
-    expect(planRepo.get(db, 'missing')).toBeNull();
+    expect(storedPlan(db, 'missing')).toBeNull();
   });
 
   it('replaces the segments when a plan is saved again', () => {
     planRepo.saveWithSegments(db, plan('p1', NOW));
     planRepo.saveWithSegments(db, { ...plan('p1', NOW), segments: [plan('p1', NOW).segments[0]] });
-    expect(planRepo.get(db, 'p1')?.segments).toHaveLength(1);
+    expect(storedPlan(db, 'p1')?.segments).toHaveLength(1);
     expect(count('plan_segments')).toBe(1);
   });
 
@@ -255,18 +241,10 @@ describe('planRepo', () => {
     ]);
   });
 
-  it('applies partial updates and refreshes lastUpdated', () => {
-    planRepo.saveWithSegments(db, plan('p1', NOW - 1000));
-    const updated = planRepo.update(db, 'p1', { status: 'completed', totalElapsed: 1800 });
-    expect(updated).toMatchObject({ status: 'completed', totalElapsed: 1800, lastUpdated: NOW });
-    expect(updated?.segments).toEqual(plan('p1', NOW - 1000).segments);
-    expect(planRepo.update(db, 'missing', { status: 'completed' })).toBeNull();
-  });
-
   it(`prunes plans older than ${RETENTION_DAYS} days together with their segments`, () => {
     planRepo.saveWithSegments(db, plan('expired', NOW - (RETENTION_DAYS + 1) * DAY));
     planRepo.saveWithSegments(db, plan('kept', NOW));
-    expect(planRepo.get(db, 'expired')).toBeNull();
+    expect(storedPlan(db, 'expired')).toBeNull();
     expect(count('session_plans')).toBe(1);
     expect(count('plan_segments')).toBe(2);
   });
@@ -298,15 +276,6 @@ describe('dailyHistoryRepo', () => {
       TODAY,
     ]);
     expect(dailyHistoryRepo.getAllDates(db)).toEqual([TODAY, '2026-03-09', '2026-03-08']);
-  });
-
-  it('deletes a day and all days', () => {
-    dailyHistoryRepo.save(db, history('2026-03-09'));
-    dailyHistoryRepo.save(db, history(TODAY));
-    dailyHistoryRepo.deleteByDate(db, TODAY);
-    expect(dailyHistoryRepo.getAllDates(db)).toEqual(['2026-03-09']);
-    dailyHistoryRepo.deleteAll(db);
-    expect(dailyHistoryRepo.getAllDates(db)).toEqual([]);
   });
 
   it(`prunes days older than ${RETENTION_DAYS} days on save`, () => {

@@ -5,7 +5,6 @@ import type {
   SessionPlanStatus,
   SessionType,
 } from '../../../../src/features/timer/types';
-import type { PlanUpdate } from '../../../ipc/contract';
 import { retentionCutoff } from '../retention';
 
 interface PlanRow {
@@ -135,12 +134,6 @@ function segmentsOf(db: Database.Database, planId: string): SegmentRow[] {
     .all(planId) as SegmentRow[];
 }
 
-export function get(db: Database.Database, id: string): SessionPlan | null {
-  const planRow = db.prepare('SELECT * FROM session_plans WHERE id = ?').get(id) as
-    PlanRow | undefined;
-  return planRow ? fromDbPlan(planRow, segmentsOf(db, id)) : null;
-}
-
 export function getByDateRange(
   db: Database.Database,
   startDate: string,
@@ -158,12 +151,4 @@ export function getByDateRange(
 
 export function getByDate(db: Database.Database, date: string): SessionPlan[] {
   return getByDateRange(db, date, date);
-}
-
-export function update(db: Database.Database, id: string, updates: PlanUpdate): SessionPlan | null {
-  const existing = get(db, id);
-  if (!existing) return null;
-
-  saveWithSegments(db, { ...existing, ...updates, id, lastUpdated: Date.now() });
-  return get(db, id);
 }

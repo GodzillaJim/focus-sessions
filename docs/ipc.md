@@ -73,19 +73,13 @@ These sit under `window.electronAPI.db`. The app reaches them through the servic
 | ------------------------- | ---------------------- | ----------------------------------------------------- |
 | `db:sessions:save`        | `sessions.save`        | Adds or replaces a session                            |
 | `db:sessions:getByDate`   | `sessions.getByDate`   | A day's sessions, oldest first                        |
-| `db:sessions:getHistory`  | `sessions.getHistory`  | All sessions, newest first, with an optional limit \* |
-| `db:sessions:delete`      | `sessions.delete`      | Deletes a session \*                                  |
 | `db:plans:save`           | `plans.save`           | Adds or replaces a plan and its segments              |
-| `db:plans:get`            | `plans.get`            | One plan, or null \*                                  |
 | `db:plans:getByDate`      | `plans.getByDate`      | Plans made on a day                                   |
 | `db:plans:getByDateRange` | `plans.getByDateRange` | Plans made between two days, both included            |
-| `db:plans:update`         | `plans.update`         | Changes some fields of a plan \*                      |
 | `db:history:save`         | `history.save`         | Saves a day's summary                                 |
 | `db:history:getByDate`    | `history.getByDate`    | A day's summary, or null                              |
 | `db:history:getByRange`   | `history.getByRange`   | Summaries between two days, both included             |
 | `db:history:getAllDates`  | `history.getAllDates`  | The days that have a summary, newest first            |
-| `db:history:clearToday`   | `history.clearToday`   | Deletes a day's summary and sessions \*               |
-| `db:history:resetAll`     | `history.resetAll`     | Deletes every summary and session \*                  |
 | `db:challenges:getAll`    | `challenges.getAll`    | All challenges, newest first                          |
 | `db:challenges:getById`   | `challenges.getById`   | One challenge, or null                                |
 | `db:challenges:save`      | `challenges.save`      | Adds or replaces a challenge and its days             |
@@ -98,7 +92,8 @@ These sit under `window.electronAPI.db`. The app reaches them through the servic
 | `db:snapshot:load`        | `snapshot.load`        | That plan and when it was saved, or null              |
 | `db:snapshot:clear`       | `snapshot.clear`       | Forgets it                                            |
 
-\* Nothing in the app calls these today.
+Only calls the app itself makes are here, and an end-to-end test lists them all. Take a call out when
+nothing uses it any more: each one is something a compromised page could use.
 
 ## Messages without an answer
 
@@ -123,7 +118,8 @@ Each has a function that takes a callback and returns another that stops listeni
 3. Expose it in `electron/preload/index.ts`.
 4. Register it in the main process with `handle()`, never with `ipcMain.handle`.
 5. For a database channel, add it to the in-memory store in `src/services/db.ts`.
-6. Test the schema in `test/ipcSchemas.test.ts`, and add the channel to this page.
+6. Test the schema in `test/ipcSchemas.test.ts`, and add the channel to the list in
+   `test/e2e.spec.ts` and to this page.
 
 The compiler catches a missing schema, preload function or store method, and `test/docs.test.ts` a
 channel missing from this page. Nothing catches a channel that was never registered with `handle()`

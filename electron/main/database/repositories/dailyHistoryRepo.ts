@@ -98,11 +98,3 @@ export function getAllDates(db: Database.Database): string[] {
   }[];
   return rows.map((r) => r.date);
 }
-
-export function deleteByDate(db: Database.Database, date: string): void {
-  db.prepare('DELETE FROM daily_history WHERE date = ?').run(date);
-}
-
-export function deleteAll(db: Database.Database): void {
-  db.prepare('DELETE FROM daily_history').run();
-}

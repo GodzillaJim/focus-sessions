@@ -2,11 +2,10 @@
 
 ## Report a vulnerability
 
-**Please don't put the details in a public issue.** Open an
-[issue](https://github.com/GodzillaJim/focus-sessions/issues/new) that says only that you have found a
-security problem, and the maintainer will arrange a private place to talk.
+**[Report it privately on GitHub](https://github.com/GodzillaJim/focus-sessions/security/advisories/new).**
+Only you and the maintainer can see it. You need a GitHub account. Please don't open a public issue.
 
-When you do, it helps to include:
+It helps to include:
 
 - the version of Focus Sessions (_Settings → Data_) and of Windows
 - what someone could do with it, and what they would need first
