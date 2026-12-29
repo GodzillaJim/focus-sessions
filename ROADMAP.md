@@ -171,4 +171,4 @@ _Exit criteria: A visitor understands what it is, why it's well built, and can i
 - [x] [#163](https://github.com/GodzillaJim/focus-sessions/issues/163) the climber on notifications
 - [x] [#74](https://github.com/GodzillaJim/focus-sessions/issues/74) landing page on GitHub Pages
 - [x] [#75](https://github.com/GodzillaJim/focus-sessions/issues/75) community health files
-- [ ] [#76](https://github.com/GodzillaJim/focus-sessions/issues/76) v1.0.0
+- [x] [#76](https://github.com/GodzillaJim/focus-sessions/issues/76) v1.0.0

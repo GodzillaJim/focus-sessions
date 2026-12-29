@@ -477,6 +477,9 @@ dd {
   padding-block: clamp(40px, 5vw, 72px) clamp(64px, 8vw, 120px);
   background: var(--night);
 }
+.night .news {
+  margin-top: 14px;
+}
 .night .button {
   margin-block: 26px 18px;
   background: var(--apricot);

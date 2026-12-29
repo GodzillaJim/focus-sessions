@@ -110,7 +110,7 @@ npm run dev     # needs Windows 10 or later and Node.js 22
 
 [CONTRIBUTING.md](CONTRIBUTING.md) says how to propose a change, and
 [docs/development.md](docs/development.md) covers the checks, scripts and project structure. The
-[roadmap](ROADMAP.md) shows what is done and what is left before 1.0. To report a security problem,
+[roadmap](ROADMAP.md) shows how it got to 1.0. To report a security problem,
 see [SECURITY.md](SECURITY.md).
 
 ## Why Windows warns about it

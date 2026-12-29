@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'vite';
+import { onlyCurrentNews } from './news.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -17,7 +18,10 @@ export default defineConfig({
   css: { postcss: { plugins: [] } },
   resolve: { alias: { '@': path.join(root, 'src') } },
   plugins: [
-    { name: 'version', transformIndexHtml: (html) => html.replaceAll('%VERSION%', version) },
+    {
+      name: 'version',
+      transformIndexHtml: (html) => onlyCurrentNews(html, version).replaceAll('%VERSION%', version),
+    },
     {
       name: 'font-licence',
       // The Open Font License asks for its text to travel with the font
