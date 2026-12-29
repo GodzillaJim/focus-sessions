@@ -66,8 +66,11 @@ A dry run reports what would stop a release instead of stopping, and builds the 
 
 ## Versions
 
-Before 1.0, commit-and-tag-version counts a `feat` as a patch (0.1.0 → 0.1.1). To ship features as
-a minor version, pass `--release-as minor`.
+From 1.0, commit-and-tag-version counts a `fix` as a patch (1.0.0 → 1.0.1), a `feat` as a minor
+version (1.0.0 → 1.1.0) and a breaking change as a major one. `--release-as` overrides it.
+
+A line of news on the landing page, `<p data-news="1.0">`, shows only while a 1.0 version is the
+newest. The next minor release takes it off the page by itself.
 
 ## How installed copies update
 

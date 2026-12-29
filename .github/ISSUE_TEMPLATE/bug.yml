@@ -23,7 +23,7 @@ body:
     attributes:
       label: Version of Focus Sessions
       description: In the app, under Settings → Data
-      placeholder: 0.4.2
+      placeholder: 1.0.0
     validations:
       required: true
   - type: dropdown

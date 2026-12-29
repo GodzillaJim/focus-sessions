@@ -3,6 +3,47 @@
 All notable changes to Focus Sessions. A release's section is written by hand, or by
 `npm run release` from the Conventional Commits since the one before (see docs/releasing.md).
 
+## [1.0.0](https://github.com/GodzillaJim/focus-sessions/compare/v0.4.2...v1.0.0) (2026-12-29)
+
+The first full version: everything planned for it is in.
+
+**Already using 0.4.2?** The app looks and works the same. It updates itself, and your history and
+settings stay as they are.
+
+### New here?
+
+- **Say how long you have.** Two hours becomes focus blocks and breaks, and the app tells you when to
+  switch
+- **Watch the climb.** Focus gains height, breaks are camps, and a longer session is a bigger mountain
+- **Leave it in the tray.** Control a session from the tray, the taskbar or a notification, without
+  opening the window
+- **Pick up where you left off.** It pauses when the computer sleeps, and offers to resume after a
+  crash
+- **See how it went.** Today in a sentence, a 12-week map and your 30-day rhythm
+- **Keep it to yourself.** Everything stays on your computer. There's no account and no tracking
+
+The [feature list](https://github.com/GodzillaJim/focus-sessions/blob/main/docs/features.md) has the
+rest.
+
+### Behind the scenes
+
+- The window can no longer make six database calls the app never used, one of which could delete all
+  history
+- Security problems can be
+  [reported privately](https://github.com/GodzillaJim/focus-sessions/security/advisories/new)
+- There are guides to [contributing](https://github.com/GodzillaJim/focus-sessions/blob/main/CONTRIBUTING.md)
+  and to [how the app is built](https://github.com/GodzillaJim/focus-sessions/blob/main/docs/architecture.md)
+
+### Known limits
+
+- The app isn't code-signed, so
+  [Windows warns about it](https://github.com/GodzillaJim/focus-sessions#why-windows-warns-about-it)
+  the first time. PCs with Smart App Control on may not run it at all
+- The portable `.exe` doesn't update itself
+- Sessions and timer runs are kept for 90 days
+- A timer or stopwatch that's still running when you quit isn't saved in its history
+- It hasn't had a full test with a screen reader yet
+
 ## [0.4.2](https://github.com/GodzillaJim/focus-sessions/compare/v0.4.1...v0.4.2) (2026-12-29)
 
 ### Fixed
