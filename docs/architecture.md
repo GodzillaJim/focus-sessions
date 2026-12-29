@@ -11,20 +11,17 @@ renderer is sandboxed and has no file, network or database access of its own. A 
 script gives it a fixed list of named functions, `window.electronAPI`, and nothing else.
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph renderer["Renderer (sandboxed)"]
-    direction TB
     views["Views<br/>src/components"]
     engine["Timer engine<br/>src/features/timer/engine"]
     services["Services<br/>src/services"]
-    views -- "events" --> engine
-    engine -- "state" --> views
+    views <-- "events, state" --> engine
     engine -- "effects as data" --> services
     views --> services
   end
   preload["Preload<br/>window.electronAPI"]
   subgraph main["Main process"]
-    direction TB
     ipc["IPC handlers<br/>sender check, zod schemas"]
     repos["Repositories<br/>electron/main/database"]
     shell["Tray, taskbar, jump list,<br/>notifications, updates"]
@@ -32,8 +29,8 @@ flowchart LR
     ipc --> repos --> db
     ipc --> shell
   end
-  services -- "calls" --> preload -- "typed contract" --> ipc
-  shell -- "commands" --> preload
+  services <-- "calls, commands" --> preload
+  preload <-- "typed contract" --> ipc
 ```
 
 The calls between them are described in [ipc.md](ipc.md), and what is stored in
